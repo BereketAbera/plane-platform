@@ -1,0 +1,651 @@
+{
+  "name": "betlens-staging",
+  "networks": {
+    "edge": {
+      "name": "sb-edge",
+      "external": true
+    },
+    "internal": {
+      "name": "betlens-staging_internal",
+      "external": true
+    },
+    "tunnel": {
+      "name": "betlens-staging_tunnel",
+      "external": true
+    }
+  },
+  "services": {
+    "api": {
+      "command": null,
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "ADDR": "${MIG_API_ADDR}",
+        "API_PUBLIC_URL": "${MIG_API_API_PUBLIC_URL}",
+        "BETLENS_TODAY": "${MIG_API_BETLENS_TODAY}",
+        "DATABASE_URL": "${MIG_API_DATABASE_URL}",
+        "DEPLOY_ENV": "${MIG_API_DEPLOY_ENV}",
+        "FRESHNESS_STALE_AFTER_DAYS": "${MIG_API_FRESHNESS_STALE_AFTER_DAYS}",
+        "GOMEMLIMIT": "${MIG_API_GOMEMLIMIT}",
+        "GOTRUE_JWT_AUD": "${MIG_API_GOTRUE_JWT_AUD}",
+        "GOTRUE_JWT_ISSUER": "${MIG_API_GOTRUE_JWT_ISSUER}",
+        "GOTRUE_JWT_SECRET": "${MIG_API_GOTRUE_JWT_SECRET}",
+        "GOTRUE_URL": "${MIG_API_GOTRUE_URL}",
+        "IMPORT_ALLOW_PRIVATE_HOSTS": "${MIG_API_IMPORT_ALLOW_PRIVATE_HOSTS}",
+        "IMPORT_S3_ACCESS_KEY": "${MIG_API_IMPORT_S3_ACCESS_KEY}",
+        "IMPORT_S3_BUCKET": "${MIG_API_IMPORT_S3_BUCKET}",
+        "IMPORT_S3_ENDPOINT": "${MIG_API_IMPORT_S3_ENDPOINT}",
+        "IMPORT_S3_REGION": "${MIG_API_IMPORT_S3_REGION}",
+        "IMPORT_S3_SECRET_KEY": "${MIG_API_IMPORT_S3_SECRET_KEY}",
+        "IMPORT_S3_SECURE": "${MIG_API_IMPORT_S3_SECURE}",
+        "LISTING_S3_ACCESS_KEY": "${MIG_API_LISTING_S3_ACCESS_KEY}",
+        "LISTING_S3_BUCKET": "${MIG_API_LISTING_S3_BUCKET}",
+        "LISTING_S3_SECRET_KEY": "${MIG_API_LISTING_S3_SECRET_KEY}",
+        "REQUIRE_STAFF_MFA": "${MIG_API_REQUIRE_STAFF_MFA}",
+        "SITE_URL": "${MIG_API_SITE_URL}",
+        "UPLOAD_TICKET_SECRET": "${MIG_API_UPLOAD_TICKET_SECRET}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO-",
+          "http://127.0.0.1:8787/healthz"
+        ],
+        "timeout": "3s",
+        "interval": "10s",
+        "retries": 10
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "1073741824",
+      "memswap_limit": "1073741824",
+      "networks": {
+        "edge": {
+          "aliases": [
+            "betlens-staging-api"
+          ]
+        },
+        "internal": null
+      },
+      "restart": "unless-stopped",
+      "image": "sha256:8693151d76c8bee19eb9aacabaab9552092e8ae9db0ec125e0e25587b1994886",
+      "pull_policy": "never",
+      "container_name": "betlens-staging-api-1"
+    },
+    "auth": {
+      "command": null,
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "mail-templates": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "mailpit": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "API_EXTERNAL_URL": "${MIG_AUTH_API_EXTERNAL_URL}",
+        "DB_NAMESPACE": "${MIG_AUTH_DB_NAMESPACE}",
+        "GOTRUE_API_HOST": "${MIG_AUTH_GOTRUE_API_HOST}",
+        "GOTRUE_API_PORT": "${MIG_AUTH_GOTRUE_API_PORT}",
+        "GOTRUE_DB_DATABASE_URL": "${MIG_AUTH_GOTRUE_DB_DATABASE_URL}",
+        "GOTRUE_DB_DRIVER": "${MIG_AUTH_GOTRUE_DB_DRIVER}",
+        "GOTRUE_DISABLE_SIGNUP": "${MIG_AUTH_GOTRUE_DISABLE_SIGNUP}",
+        "GOTRUE_EXTERNAL_EMAIL_ENABLED": "${MIG_AUTH_GOTRUE_EXTERNAL_EMAIL_ENABLED}",
+        "GOTRUE_JWT_ADMIN_ROLES": "${MIG_AUTH_GOTRUE_JWT_ADMIN_ROLES}",
+        "GOTRUE_JWT_AUD": "${MIG_AUTH_GOTRUE_JWT_AUD}",
+        "GOTRUE_JWT_DEFAULT_GROUP_NAME": "${MIG_AUTH_GOTRUE_JWT_DEFAULT_GROUP_NAME}",
+        "GOTRUE_JWT_EXP": "${MIG_AUTH_GOTRUE_JWT_EXP}",
+        "GOTRUE_JWT_ISSUER": "${MIG_AUTH_GOTRUE_JWT_ISSUER}",
+        "GOTRUE_JWT_SECRET": "${MIG_AUTH_GOTRUE_JWT_SECRET}",
+        "GOTRUE_MAILER_AUTOCONFIRM": "${MIG_AUTH_GOTRUE_MAILER_AUTOCONFIRM}",
+        "GOTRUE_MAILER_OTP_EXP": "${MIG_AUTH_GOTRUE_MAILER_OTP_EXP}",
+        "GOTRUE_MAILER_SUBJECTS_CONFIRMATION": "${MIG_AUTH_GOTRUE_MAILER_SUBJECTS_CONFIRMATION}",
+        "GOTRUE_MAILER_SUBJECTS_INVITE": "${MIG_AUTH_GOTRUE_MAILER_SUBJECTS_INVITE}",
+        "GOTRUE_MAILER_SUBJECTS_RECOVERY": "${MIG_AUTH_GOTRUE_MAILER_SUBJECTS_RECOVERY}",
+        "GOTRUE_MAILER_TEMPLATES_CONFIRMATION": "${MIG_AUTH_GOTRUE_MAILER_TEMPLATES_CONFIRMATION}",
+        "GOTRUE_MAILER_TEMPLATES_INVITE": "${MIG_AUTH_GOTRUE_MAILER_TEMPLATES_INVITE}",
+        "GOTRUE_MAILER_TEMPLATES_RECOVERY": "${MIG_AUTH_GOTRUE_MAILER_TEMPLATES_RECOVERY}",
+        "GOTRUE_MFA_MAX_ENROLLED_FACTORS": "${MIG_AUTH_GOTRUE_MFA_MAX_ENROLLED_FACTORS}",
+        "GOTRUE_MFA_RATE_LIMIT_CHALLENGE_AND_VERIFY": "${MIG_AUTH_GOTRUE_MFA_RATE_LIMIT_CHALLENGE_AND_VERIFY}",
+        "GOTRUE_MFA_TOTP_ENROLL_ENABLED": "${MIG_AUTH_GOTRUE_MFA_TOTP_ENROLL_ENABLED}",
+        "GOTRUE_MFA_TOTP_VERIFY_ENABLED": "${MIG_AUTH_GOTRUE_MFA_TOTP_VERIFY_ENABLED}",
+        "GOTRUE_PASSWORD_MIN_LENGTH": "${MIG_AUTH_GOTRUE_PASSWORD_MIN_LENGTH}",
+        "GOTRUE_RATE_LIMIT_HEADER": "${MIG_AUTH_GOTRUE_RATE_LIMIT_HEADER}",
+        "GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL": "${MIG_AUTH_GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL}",
+        "GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED": "${MIG_AUTH_GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED}",
+        "GOTRUE_SITE_URL": "${MIG_AUTH_GOTRUE_SITE_URL}",
+        "GOTRUE_SMTP_ADMIN_EMAIL": "${MIG_AUTH_GOTRUE_SMTP_ADMIN_EMAIL}",
+        "GOTRUE_SMTP_HOST": "${MIG_AUTH_GOTRUE_SMTP_HOST}",
+        "GOTRUE_SMTP_MAX_FREQUENCY": "${MIG_AUTH_GOTRUE_SMTP_MAX_FREQUENCY}",
+        "GOTRUE_SMTP_PORT": "${MIG_AUTH_GOTRUE_SMTP_PORT}",
+        "GOTRUE_SMTP_SENDER_NAME": "${MIG_AUTH_GOTRUE_SMTP_SENDER_NAME}",
+        "GOTRUE_URI_ALLOW_LIST": "${MIG_AUTH_GOTRUE_URI_ALLOW_LIST}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO",
+          "/dev/null",
+          "http://127.0.0.1:9999/health"
+        ],
+        "timeout": "3s",
+        "interval": "10s",
+        "retries": 20
+      },
+      "image": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "268435456",
+      "memswap_limit": "268435456",
+      "networks": {
+        "edge": {
+          "aliases": [
+            "betlens-staging-auth"
+          ]
+        },
+        "internal": {
+          "aliases": [
+            "betlens-staging-auth"
+          ]
+        }
+      },
+      "restart": "unless-stopped",
+      "pull_policy": "never",
+      "container_name": "betlens-staging-auth-1"
+    },
+    "db": {
+      "command": [
+        "postgres",
+        "-c",
+        "log_error_verbosity=terse"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "POSTGRES_DB": "${MIG_DB_POSTGRES_DB}",
+        "POSTGRES_PASSWORD": "${MIG_DB_POSTGRES_PASSWORD}",
+        "POSTGRES_USER": "${MIG_DB_POSTGRES_USER}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -h localhost -U $$POSTGRES_USER -d $$POSTGRES_DB"
+        ],
+        "timeout": "3s",
+        "interval": "5s",
+        "retries": 40,
+        "start_period": "10s"
+      },
+      "image": "sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "805306368",
+      "memswap_limit": "805306368",
+      "networks": {
+        "internal": {
+          "aliases": [
+            "betlens-staging-db"
+          ]
+        }
+      },
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "shm_size": "134217728",
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "betlens-db",
+          "target": "/var/lib/postgresql/data",
+          "volume": {}
+        }
+      ],
+      "pull_policy": "never",
+      "container_name": "betlens-staging-db-1"
+    },
+    "fixture-source": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "FIXTURE_ADDR": "${MIG_FIXTURE_SOURCE_FIXTURE_ADDR}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "67108864",
+      "memswap_limit": "67108864",
+      "networks": {
+        "internal": {
+          "aliases": [
+            "demo-homes-board.test",
+            "img.demo-homes-board.test",
+            "demo-ridge.test",
+            "cdn.demo-ridge.test",
+            "demo-realet.test",
+            "media.demo-realet.test",
+            "elsewhere.test"
+          ]
+        }
+      },
+      "read_only": true,
+      "restart": "unless-stopped",
+      "sysctls": {
+        "net.ipv4.ip_unprivileged_port_start": "0"
+      },
+      "image": "sha256:d78b3ca9ab27892f5ca2dae8cbe140412c5fded951a707e3e13a21d52c378c55",
+      "pull_policy": "never",
+      "container_name": "betlens-staging-fixture-source-1"
+    },
+    "garage": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "GARAGE_RPC_SECRET": "${MIG_GARAGE_GARAGE_RPC_SECRET}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/garage",
+          "status"
+        ],
+        "timeout": "5s",
+        "interval": "10s",
+        "retries": 20,
+        "start_period": "5s"
+      },
+      "image": "sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "402653184",
+      "memswap_limit": "402653184",
+      "networks": {
+        "internal": {
+          "aliases": [
+            "betlens-staging-garage"
+          ]
+        }
+      },
+      "restart": "unless-stopped",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/betlens-staging/repo/deploy/garage/garage.prod.toml",
+          "target": "/etc/garage.toml",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "volume",
+          "source": "betlens-garage-meta",
+          "target": "/var/lib/garage/meta",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "betlens-garage-data",
+          "target": "/var/lib/garage/data",
+          "volume": {}
+        }
+      ],
+      "pull_policy": "never",
+      "container_name": "betlens-staging-garage-1"
+    },
+    "garage-init": {
+      "command": null,
+      "depends_on": {
+        "garage": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "GARAGE_BUCKET": "${MIG_GARAGE_INIT_GARAGE_BUCKET}",
+        "GARAGE_CAPACITY": "${MIG_GARAGE_INIT_GARAGE_CAPACITY}",
+        "GARAGE_LISTING_BUCKET": "${MIG_GARAGE_INIT_GARAGE_LISTING_BUCKET}",
+        "GARAGE_RPC_SECRET": "${MIG_GARAGE_INIT_GARAGE_RPC_SECRET}",
+        "IMPORT_S3_API_ACCESS_KEY": "${MIG_GARAGE_INIT_IMPORT_S3_API_ACCESS_KEY}",
+        "IMPORT_S3_API_SECRET_KEY": "${MIG_GARAGE_INIT_IMPORT_S3_API_SECRET_KEY}",
+        "IMPORT_S3_WORKER_ACCESS_KEY": "${MIG_GARAGE_INIT_IMPORT_S3_WORKER_ACCESS_KEY}",
+        "IMPORT_S3_WORKER_SECRET_KEY": "${MIG_GARAGE_INIT_IMPORT_S3_WORKER_SECRET_KEY}",
+        "LISTING_S3_ACCESS_KEY": "${MIG_GARAGE_INIT_LISTING_S3_ACCESS_KEY}",
+        "LISTING_S3_SECRET_KEY": "${MIG_GARAGE_INIT_LISTING_S3_SECRET_KEY}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "134217728",
+      "memswap_limit": "134217728",
+      "networks": {
+        "internal": null
+      },
+      "restart": "no",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/betlens-staging/repo/deploy/garage/garage.prod.toml",
+          "target": "/etc/garage.toml",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/betlens-staging/repo/scripts/garage-init.sh",
+          "target": "/garage-init.sh",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "volume",
+          "source": "betlens-garage-meta",
+          "target": "/var/lib/garage/meta",
+          "read_only": true,
+          "volume": {}
+        }
+      ],
+      "image": "sha256:cc00e8a138e6394855cc9fe3b8344a366ea403c778f6cb19e732afddceeceb1a",
+      "pull_policy": "never",
+      "container_name": "betlens-staging-garage-init-1",
+      "profiles": [
+        "manual-maintenance"
+      ]
+    },
+    "mail-templates": {
+      "command": [
+        "httpd",
+        "-f",
+        "-p",
+        "8080",
+        "-h",
+        "/templates"
+      ],
+      "entrypoint": null,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO",
+          "/dev/null",
+          "http://127.0.0.1:8080/confirmation.html"
+        ],
+        "timeout": "3s",
+        "interval": "10s",
+        "retries": 10
+      },
+      "image": "sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "33554432",
+      "memswap_limit": "33554432",
+      "networks": {
+        "internal": {
+          "aliases": [
+            "betlens-staging-mail-templates"
+          ]
+        }
+      },
+      "restart": "unless-stopped",
+      "user": "65534:65534",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/betlens-staging/repo/api/mail-templates",
+          "target": "/templates",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "environment": {},
+      "pull_policy": "never",
+      "container_name": "betlens-staging-mail-templates-1"
+    },
+    "mailpit": {
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "MP_MAX_MESSAGES": "${MIG_MAILPIT_MP_MAX_MESSAGES}",
+        "MP_SMTP_AUTH_ACCEPT_ANY": "${MIG_MAILPIT_MP_SMTP_AUTH_ACCEPT_ANY}",
+        "MP_SMTP_AUTH_ALLOW_INSECURE": "${MIG_MAILPIT_MP_SMTP_AUTH_ALLOW_INSECURE}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/mailpit",
+          "readyz"
+        ],
+        "timeout": "3s",
+        "interval": "10s",
+        "retries": 10
+      },
+      "image": "sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "134217728",
+      "memswap_limit": "134217728",
+      "networks": {
+        "internal": {
+          "aliases": [
+            "betlens-staging-mailpit"
+          ]
+        },
+        "tunnel": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8025,
+          "published": "18025",
+          "protocol": "tcp"
+        }
+      ],
+      "restart": "unless-stopped",
+      "pull_policy": "never",
+      "container_name": "betlens-staging-mailpit-1"
+    },
+    "migrate": {
+      "command": null,
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": [
+        "/bin/sh",
+        "/db/migrate.sh"
+      ],
+      "environment": {
+        "AUTH_DB_PASSWORD": "${MIG_MIGRATE_AUTH_DB_PASSWORD}",
+        "IMPORTER_DB_PASSWORD": "${MIG_MIGRATE_IMPORTER_DB_PASSWORD}",
+        "PGDATABASE": "${MIG_MIGRATE_PGDATABASE}",
+        "PGHOST": "${MIG_MIGRATE_PGHOST}",
+        "PGPASSWORD": "${MIG_MIGRATE_PGPASSWORD}",
+        "PGPORT": "${MIG_MIGRATE_PGPORT}",
+        "PGUSER": "${MIG_MIGRATE_PGUSER}",
+        "SKIP_SEED": "${MIG_MIGRATE_SKIP_SEED}"
+      },
+      "image": "sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "268435456",
+      "memswap_limit": "268435456",
+      "networks": {
+        "internal": null
+      },
+      "platform": "linux/amd64",
+      "restart": "no",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/betlens-staging/repo/db",
+          "target": "/db",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "pull_policy": "never",
+      "container_name": "betlens-staging-migrate-1",
+      "profiles": [
+        "manual-maintenance"
+      ]
+    },
+    "worker": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "cpus": 1,
+      "command": null,
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "AI_PROVIDER": "${MIG_WORKER_AI_PROVIDER}",
+        "DEPLOY_ENV": "${MIG_WORKER_DEPLOY_ENV}",
+        "IMPORTER_DATABASE_URL": "${MIG_WORKER_IMPORTER_DATABASE_URL}",
+        "IMPORT_ALLOW_PRIVATE_HOSTS": "${MIG_WORKER_IMPORT_ALLOW_PRIVATE_HOSTS}",
+        "IMPORT_CONTACT_URL": "${MIG_WORKER_IMPORT_CONTACT_URL}",
+        "IMPORT_S3_ACCESS_KEY": "${MIG_WORKER_IMPORT_S3_ACCESS_KEY}",
+        "IMPORT_S3_BUCKET": "${MIG_WORKER_IMPORT_S3_BUCKET}",
+        "IMPORT_S3_ENDPOINT": "${MIG_WORKER_IMPORT_S3_ENDPOINT}",
+        "IMPORT_S3_REGION": "${MIG_WORKER_IMPORT_S3_REGION}",
+        "IMPORT_S3_SECRET_KEY": "${MIG_WORKER_IMPORT_S3_SECRET_KEY}",
+        "IMPORT_S3_SECURE": "${MIG_WORKER_IMPORT_S3_SECURE}",
+        "IMPORT_WORKER_CONCURRENCY": "${MIG_WORKER_IMPORT_WORKER_CONCURRENCY}",
+        "SITE_URL": "${MIG_WORKER_SITE_URL}",
+        "WORKER_ADDR": "${MIG_WORKER_WORKER_ADDR}",
+        "WORKER_IDENTITY": "${MIG_WORKER_WORKER_IDENTITY}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO",
+          "/dev/null",
+          "http://127.0.0.1:8788/healthz"
+        ],
+        "timeout": "3s",
+        "interval": "10s",
+        "retries": 10,
+        "start_period": "5s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "536870912",
+      "memswap_limit": "536870912",
+      "networks": {
+        "internal": null
+      },
+      "pids_limit": 256,
+      "read_only": true,
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "tmpfs": [
+        "/tmp:size=64m,mode=1777"
+      ],
+      "image": "sha256:616a40e63ae5105f98a1477eb5864dc9e501d3f5a7938a4c0e3c988edcb276de",
+      "pull_policy": "never",
+      "container_name": "betlens-staging-worker-1"
+    }
+  },
+  "volumes": {
+    "betlens-db": {
+      "name": "betlens-staging_betlens-db",
+      "external": true
+    },
+    "betlens-garage-data": {
+      "name": "betlens-staging_betlens-garage-data",
+      "external": true
+    },
+    "betlens-garage-meta": {
+      "name": "betlens-staging_betlens-garage-meta",
+      "external": true
+    }
+  },
+  "x-logging": {
+    "driver": "json-file",
+    "options": {
+      "max-file": "3",
+      "max-size": "10m"
+    }
+  }
+}

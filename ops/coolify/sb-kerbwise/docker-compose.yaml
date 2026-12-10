@@ -1,0 +1,551 @@
+{
+  "name": "sb-kerbwise",
+  "networks": {
+    "default": {
+      "name": "sb-kerbwise_default",
+      "external": true
+    },
+    "edge": {
+      "name": "sb-edge",
+      "external": true
+    }
+  },
+  "services": {
+    "api-gw": {
+      "command": null,
+      "container_name": "sb-kerbwise-gw",
+      "dns_opt": [
+        "ndots:1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "entrypoint": [
+        "/bin/sh",
+        "/docker-entrypoint.sh"
+      ],
+      "environment": {
+        "ANON_KEY": "${MIG_API_GW_ANON_KEY}",
+        "ANON_KEY_ASYMMETRIC": "${MIG_API_GW_ANON_KEY_ASYMMETRIC}",
+        "DASHBOARD_PASSWORD": "${MIG_API_GW_DASHBOARD_PASSWORD}",
+        "DASHBOARD_USERNAME": "${MIG_API_GW_DASHBOARD_USERNAME}",
+        "SERVICE_ROLE_KEY": "${MIG_API_GW_SERVICE_ROLE_KEY}",
+        "SERVICE_ROLE_KEY_ASYMMETRIC": "${MIG_API_GW_SERVICE_ROLE_KEY_ASYMMETRIC}",
+        "SUPABASE_PUBLIC_URL": "${MIG_API_GW_SUPABASE_PUBLIC_URL}",
+        "SUPABASE_PUBLISHABLE_KEY": "${MIG_API_GW_SUPABASE_PUBLISHABLE_KEY}",
+        "SUPABASE_SECRET_KEY": "${MIG_API_GW_SUPABASE_SECRET_KEY}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "timeout 1 bash -c '</dev/tcp/127.0.0.1/8000'"
+        ],
+        "timeout": "5s",
+        "interval": "10s",
+        "retries": 3
+      },
+      "image": "sha256:1fde8efee875e4e4f6a39a90fe49d9338e1caacce5762034ef9fb4bbb9ad6aed",
+      "mem_limit": "201326592",
+      "networks": {
+        "default": {
+          "aliases": [
+            "envoy",
+            "kong"
+          ]
+        },
+        "edge": {
+          "aliases": [
+            "kerbwise-gw"
+          ]
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8000,
+          "published": "18000",
+          "protocol": "tcp"
+        }
+      ],
+      "restart": "unless-stopped",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/api/envoy/envoy.yaml",
+          "target": "/etc/envoy/envoy.yaml",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/api/envoy/cds.yaml",
+          "target": "/etc/envoy/cds.yaml",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/api/envoy/lds.template.yaml",
+          "target": "/etc/envoy/lds.template.yaml",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/api/envoy/docker-entrypoint.sh",
+          "target": "/docker-entrypoint.sh",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "pull_policy": "never"
+    },
+    "auth": {
+      "command": null,
+      "container_name": "sb-kerbwise-auth",
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "API_EXTERNAL_URL": "${MIG_AUTH_API_EXTERNAL_URL}",
+        "GOTRUE_API_HOST": "${MIG_AUTH_GOTRUE_API_HOST}",
+        "GOTRUE_API_PORT": "${MIG_AUTH_GOTRUE_API_PORT}",
+        "GOTRUE_DB_DATABASE_URL": "${MIG_AUTH_GOTRUE_DB_DATABASE_URL}",
+        "GOTRUE_DB_DRIVER": "${MIG_AUTH_GOTRUE_DB_DRIVER}",
+        "GOTRUE_DB_MAX_IDLE_POOL_SIZE": "${MIG_AUTH_GOTRUE_DB_MAX_IDLE_POOL_SIZE}",
+        "GOTRUE_DB_MAX_POOL_SIZE": "${MIG_AUTH_GOTRUE_DB_MAX_POOL_SIZE}",
+        "GOTRUE_DISABLE_SIGNUP": "${MIG_AUTH_GOTRUE_DISABLE_SIGNUP}",
+        "GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED": "${MIG_AUTH_GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED}",
+        "GOTRUE_EXTERNAL_EMAIL_ENABLED": "${MIG_AUTH_GOTRUE_EXTERNAL_EMAIL_ENABLED}",
+        "GOTRUE_EXTERNAL_PHONE_ENABLED": "${MIG_AUTH_GOTRUE_EXTERNAL_PHONE_ENABLED}",
+        "GOTRUE_JWT_ADMIN_ROLES": "${MIG_AUTH_GOTRUE_JWT_ADMIN_ROLES}",
+        "GOTRUE_JWT_AUD": "${MIG_AUTH_GOTRUE_JWT_AUD}",
+        "GOTRUE_JWT_DEFAULT_GROUP_NAME": "${MIG_AUTH_GOTRUE_JWT_DEFAULT_GROUP_NAME}",
+        "GOTRUE_JWT_EXP": "${MIG_AUTH_GOTRUE_JWT_EXP}",
+        "GOTRUE_JWT_ISSUER": "${MIG_AUTH_GOTRUE_JWT_ISSUER}",
+        "GOTRUE_JWT_SECRET": "${MIG_AUTH_GOTRUE_JWT_SECRET}",
+        "GOTRUE_MAILER_AUTOCONFIRM": "${MIG_AUTH_GOTRUE_MAILER_AUTOCONFIRM}",
+        "GOTRUE_MAILER_URLPATHS_CONFIRMATION": "${MIG_AUTH_GOTRUE_MAILER_URLPATHS_CONFIRMATION}",
+        "GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE": "${MIG_AUTH_GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE}",
+        "GOTRUE_MAILER_URLPATHS_INVITE": "${MIG_AUTH_GOTRUE_MAILER_URLPATHS_INVITE}",
+        "GOTRUE_MAILER_URLPATHS_RECOVERY": "${MIG_AUTH_GOTRUE_MAILER_URLPATHS_RECOVERY}",
+        "GOTRUE_SITE_URL": "${MIG_AUTH_GOTRUE_SITE_URL}",
+        "GOTRUE_SMS_AUTOCONFIRM": "${MIG_AUTH_GOTRUE_SMS_AUTOCONFIRM}",
+        "GOTRUE_SMTP_ADMIN_EMAIL": "${MIG_AUTH_GOTRUE_SMTP_ADMIN_EMAIL}",
+        "GOTRUE_SMTP_HOST": "${MIG_AUTH_GOTRUE_SMTP_HOST}",
+        "GOTRUE_SMTP_PASS": "${MIG_AUTH_GOTRUE_SMTP_PASS}",
+        "GOTRUE_SMTP_PORT": "${MIG_AUTH_GOTRUE_SMTP_PORT}",
+        "GOTRUE_SMTP_SENDER_NAME": "${MIG_AUTH_GOTRUE_SMTP_SENDER_NAME}",
+        "GOTRUE_SMTP_USER": "${MIG_AUTH_GOTRUE_SMTP_USER}",
+        "GOTRUE_URI_ALLOW_LIST": "${MIG_AUTH_GOTRUE_URI_ALLOW_LIST}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:9999/health"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 3
+      },
+      "image": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+      "mem_limit": "134217728",
+      "networks": {
+        "default": null
+      },
+      "restart": "unless-stopped",
+      "pull_policy": "never"
+    },
+    "db": {
+      "command": [
+        "postgres",
+        "-c",
+        "config_file=/etc/postgresql/postgresql.conf",
+        "-c",
+        "log_min_messages=fatal"
+      ],
+      "container_name": "sb-kerbwise-db",
+      "entrypoint": null,
+      "environment": {
+        "JWT_EXP": "${MIG_DB_JWT_EXP}",
+        "PGDATABASE": "${MIG_DB_PGDATABASE}",
+        "PGPASSWORD": "${MIG_DB_PGPASSWORD}",
+        "PGPORT": "${MIG_DB_PGPORT}",
+        "POSTGRES_DB": "${MIG_DB_POSTGRES_DB}",
+        "POSTGRES_HOST": "${MIG_DB_POSTGRES_HOST}",
+        "POSTGRES_PASSWORD": "${MIG_DB_POSTGRES_PASSWORD}",
+        "POSTGRES_PORT": "${MIG_DB_POSTGRES_PORT}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "pg_isready",
+          "-U",
+          "postgres",
+          "-h",
+          "localhost"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 10
+      },
+      "image": "sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00",
+      "mem_limit": "1073741824",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 5432,
+          "published": "15432",
+          "protocol": "tcp"
+        }
+      ],
+      "restart": "unless-stopped",
+      "shm_size": "268435456",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/realtime.sql",
+          "target": "/docker-entrypoint-initdb.d/migrations/99-realtime.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/webhooks.sql",
+          "target": "/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/roles.sql",
+          "target": "/docker-entrypoint-initdb.d/init-scripts/99-roles.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/jwt.sql",
+          "target": "/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/data",
+          "target": "/var/lib/postgresql/data",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/_supabase.sql",
+          "target": "/docker-entrypoint-initdb.d/migrations/97-_supabase.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/logs.sql",
+          "target": "/docker-entrypoint-initdb.d/migrations/99-logs.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/db/pooler.sql",
+          "target": "/docker-entrypoint-initdb.d/migrations/99-pooler.sql",
+          "bind": {
+            "selinux": "Z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "volume",
+          "source": "db-config",
+          "target": "/etc/postgresql-custom",
+          "volume": {}
+        }
+      ],
+      "pull_policy": "never"
+    },
+    "meta": {
+      "command": null,
+      "container_name": "sb-kerbwise-meta",
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "CRYPTO_KEY": "${MIG_META_CRYPTO_KEY}",
+        "PG_META_DB_HOST": "${MIG_META_PG_META_DB_HOST}",
+        "PG_META_DB_NAME": "${MIG_META_PG_META_DB_NAME}",
+        "PG_META_DB_PASSWORD": "${MIG_META_PG_META_DB_PASSWORD}",
+        "PG_META_DB_PORT": "${MIG_META_PG_META_DB_PORT}",
+        "PG_META_DB_USER": "${MIG_META_PG_META_DB_USER}",
+        "PG_META_PORT": "${MIG_META_PG_META_PORT}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:8080/health').then((r) => {if (r.status !== 200) throw new Error(r.status)})"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 3
+      },
+      "image": "sha256:fb86956e979d155e44db9ab3a410177de84030472f71ef9119969c2cd50cc025",
+      "init": true,
+      "mem_limit": "201326592",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8080,
+          "published": "18080",
+          "protocol": "tcp"
+        }
+      ],
+      "restart": "unless-stopped",
+      "pull_policy": "never"
+    },
+    "realtime": {
+      "command": [
+        "/app/bin/server"
+      ],
+      "container_name": "sb-kerbwise-realtime",
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": [
+        "/bin/sh",
+        "/docker-entrypoint.sh"
+      ],
+      "environment": {
+        "API_JWT_SECRET": "${MIG_REALTIME_API_JWT_SECRET}",
+        "APP_NAME": "${MIG_REALTIME_APP_NAME}",
+        "CLUSTER_STRATEGIES": "${MIG_REALTIME_CLUSTER_STRATEGIES}",
+        "DB_AFTER_CONNECT_QUERY": "${MIG_REALTIME_DB_AFTER_CONNECT_QUERY}",
+        "DB_ENC_KEY": "${MIG_REALTIME_DB_ENC_KEY}",
+        "DB_HOST": "${MIG_REALTIME_DB_HOST}",
+        "DB_NAME": "${MIG_REALTIME_DB_NAME}",
+        "DB_PASSWORD": "${MIG_REALTIME_DB_PASSWORD}",
+        "DB_PORT": "${MIG_REALTIME_DB_PORT}",
+        "DB_USER": "${MIG_REALTIME_DB_USER}",
+        "DISABLE_HEALTHCHECK_LOGGING": "${MIG_REALTIME_DISABLE_HEALTHCHECK_LOGGING}",
+        "ERL_AFLAGS": "${MIG_REALTIME_ERL_AFLAGS}",
+        "GEN_RPC_SOCKET_IP": "${MIG_REALTIME_GEN_RPC_SOCKET_IP}",
+        "METRICS_JWT_SECRET": "${MIG_REALTIME_METRICS_JWT_SECRET}",
+        "PORT": "${MIG_REALTIME_PORT}",
+        "RELEASE_COOKIE": "${MIG_REALTIME_RELEASE_COOKIE}",
+        "RLIMIT_NOFILE": "${MIG_REALTIME_RLIMIT_NOFILE}",
+        "RUN_JANITOR": "${MIG_REALTIME_RUN_JANITOR}",
+        "SECRET_KEY_BASE": "${MIG_REALTIME_SECRET_KEY_BASE}",
+        "SEED_SELF_HOST": "${MIG_REALTIME_SEED_SELF_HOST}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer ${MIG_API_GW_ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"
+        ],
+        "timeout": "5s",
+        "interval": "30s",
+        "retries": 3,
+        "start_period": "10s"
+      },
+      "image": "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+      "mem_limit": "536870912",
+      "networks": {
+        "default": null
+      },
+      "restart": "unless-stopped",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/realtime/docker-entrypoint.sh",
+          "target": "/docker-entrypoint.sh",
+          "read_only": true,
+          "bind": {
+            "selinux": "z",
+            "create_host_path": false
+          }
+        }
+      ],
+      "pull_policy": "never"
+    },
+    "rest": {
+      "command": [
+        "postgrest"
+      ],
+      "container_name": "sb-kerbwise-rest",
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "PGRST_ADMIN_SERVER_HOST": "${MIG_REST_PGRST_ADMIN_SERVER_HOST}",
+        "PGRST_ADMIN_SERVER_PORT": "${MIG_REST_PGRST_ADMIN_SERVER_PORT}",
+        "PGRST_APP_SETTINGS_JWT_EXP": "${MIG_REST_PGRST_APP_SETTINGS_JWT_EXP}",
+        "PGRST_DB_ANON_ROLE": "${MIG_REST_PGRST_DB_ANON_ROLE}",
+        "PGRST_DB_EXTRA_SEARCH_PATH": "${MIG_REST_PGRST_DB_EXTRA_SEARCH_PATH}",
+        "PGRST_DB_MAX_ROWS": "${MIG_REST_PGRST_DB_MAX_ROWS}",
+        "PGRST_DB_SCHEMAS": "${MIG_REST_PGRST_DB_SCHEMAS}",
+        "PGRST_DB_URI": "${MIG_REST_PGRST_DB_URI}",
+        "PGRST_JWT_SECRET": "${MIG_REST_PGRST_JWT_SECRET}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "postgrest",
+          "--ready"
+        ],
+        "timeout": "5s",
+        "interval": "5s",
+        "retries": 3
+      },
+      "image": "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+      "mem_limit": "134217728",
+      "networks": {
+        "default": null
+      },
+      "restart": "unless-stopped",
+      "pull_policy": "never"
+    },
+    "studio": {
+      "command": null,
+      "container_name": "sb-kerbwise-studio",
+      "entrypoint": null,
+      "environment": {
+        "AUTH_JWT_SECRET": "${MIG_STUDIO_AUTH_JWT_SECRET}",
+        "DEFAULT_ORGANIZATION_NAME": "${MIG_STUDIO_DEFAULT_ORGANIZATION_NAME}",
+        "DEFAULT_PROJECT_NAME": "${MIG_STUDIO_DEFAULT_PROJECT_NAME}",
+        "EDGE_FUNCTIONS_MANAGEMENT_FOLDER": "${MIG_STUDIO_EDGE_FUNCTIONS_MANAGEMENT_FOLDER}",
+        "ENABLED_FEATURES_LOGS_ALL": "${MIG_STUDIO_ENABLED_FEATURES_LOGS_ALL}",
+        "HOSTNAME": "${MIG_STUDIO_HOSTNAME}",
+        "OPENAI_API_KEY": "${MIG_STUDIO_OPENAI_API_KEY}",
+        "PGRST_DB_EXTRA_SEARCH_PATH": "${MIG_STUDIO_PGRST_DB_EXTRA_SEARCH_PATH}",
+        "PGRST_DB_MAX_ROWS": "${MIG_STUDIO_PGRST_DB_MAX_ROWS}",
+        "PGRST_DB_SCHEMAS": "${MIG_STUDIO_PGRST_DB_SCHEMAS}",
+        "PG_META_CRYPTO_KEY": "${MIG_STUDIO_PG_META_CRYPTO_KEY}",
+        "POSTGRES_DB": "${MIG_STUDIO_POSTGRES_DB}",
+        "POSTGRES_HOST": "${MIG_STUDIO_POSTGRES_HOST}",
+        "POSTGRES_PASSWORD": "${MIG_STUDIO_POSTGRES_PASSWORD}",
+        "POSTGRES_PORT": "${MIG_STUDIO_POSTGRES_PORT}",
+        "POSTGRES_USER_READ_WRITE": "${MIG_STUDIO_POSTGRES_USER_READ_WRITE}",
+        "SNIPPETS_MANAGEMENT_FOLDER": "${MIG_STUDIO_SNIPPETS_MANAGEMENT_FOLDER}",
+        "STUDIO_PG_META_URL": "${MIG_STUDIO_STUDIO_PG_META_URL}",
+        "SUPABASE_ANON_KEY": "${MIG_STUDIO_SUPABASE_ANON_KEY}",
+        "SUPABASE_PUBLIC_URL": "${MIG_STUDIO_SUPABASE_PUBLIC_URL}",
+        "SUPABASE_PUBLISHABLE_KEY": "${MIG_STUDIO_SUPABASE_PUBLISHABLE_KEY}",
+        "SUPABASE_SECRET_KEY": "${MIG_STUDIO_SUPABASE_SECRET_KEY}",
+        "SUPABASE_SERVICE_KEY": "${MIG_STUDIO_SUPABASE_SERVICE_KEY}",
+        "SUPABASE_URL": "${MIG_STUDIO_SUPABASE_URL}"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/platform/profile').then((r) => {if (r.status !== 200) throw new Error(r.status)})"
+        ],
+        "timeout": "10s",
+        "interval": "5s",
+        "retries": 3,
+        "start_period": "20s"
+      },
+      "image": "sha256:4f8a96d736c1bfb5a5459c4027961b40ea5d58c8326cf7ccdd161a8f9a818925",
+      "init": true,
+      "mem_limit": "671088640",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 3000,
+          "published": "13000",
+          "protocol": "tcp"
+        }
+      ],
+      "restart": "unless-stopped",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/snippets",
+          "target": "/app/snippets",
+          "bind": {
+            "selinux": "z",
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/kerbwise/volumes/functions",
+          "target": "/app/edge-functions",
+          "read_only": true,
+          "bind": {
+            "selinux": "z",
+            "create_host_path": false
+          }
+        }
+      ],
+      "pull_policy": "never"
+    }
+  },
+  "volumes": {
+    "db-config": {
+      "name": "sb-kerbwise_db-config",
+      "external": true
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "name": "rustdesk",
+  "services": {
+    "hbbr": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "cpus": 1,
+      "command": [
+        "hbbr",
+        "-k",
+        "_"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "HOME": "${MIG_HBBR_HOME}",
+        "RUST_LOG": "${MIG_HBBR_RUST_LOG}"
+      },
+      "image": "sha256:8ecdab65deb7c84652a626380e31d11a8f1fbafd97916d57f95c20628f943c00",
+      "logging": {
+        "driver": "local",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "268435456",
+      "network_mode": "host",
+      "pids_limit": 128,
+      "read_only": true,
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "tmpfs": [
+        "/tmp:size=16m,mode=1777"
+      ],
+      "user": "999:988",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/rustdesk/data",
+          "target": "/data",
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "working_dir": "/data",
+      "pull_policy": "never",
+      "container_name": "rustdesk-hbbr-1"
+    },
+    "hbbs": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "cpus": 1,
+      "command": [
+        "hbbs",
+        "-r",
+        "10.77.77.1:21117",
+        "-k",
+        "_"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "HOME": "${MIG_HBBS_HOME}",
+        "RUST_LOG": "${MIG_HBBS_RUST_LOG}"
+      },
+      "image": "sha256:8ecdab65deb7c84652a626380e31d11a8f1fbafd97916d57f95c20628f943c00",
+      "logging": {
+        "driver": "local",
+        "options": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "mem_limit": "268435456",
+      "network_mode": "host",
+      "pids_limit": 128,
+      "read_only": true,
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "tmpfs": [
+        "/tmp:size=16m,mode=1777"
+      ],
+      "user": "999:988",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/rustdesk/data",
+          "target": "/data",
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "working_dir": "/data",
+      "pull_policy": "never",
+      "container_name": "rustdesk-hbbs-1"
+    }
+  },
+  "x-rustdesk": {
+    "cap_drop": [
+      "ALL"
+    ],
+    "cpus": 1,
+    "environment": {
+      "HOME": "/data",
+      "RUST_LOG": "info"
+    },
+    "image": "rustdesk/rustdesk-server:1.1.16@sha256:8ecdab65deb7c84652a626380e31d11a8f1fbafd97916d57f95c20628f943c00",
+    "logging": {
+      "driver": "local",
+      "options": {
+        "max-file": "3",
+        "max-size": "10m"
+      }
+    },
+    "mem_limit": "256m",
+    "network_mode": "host",
+    "pids_limit": 128,
+    "read_only": true,
+    "restart": "unless-stopped",
+    "security_opt": [
+      "no-new-privileges:true"
+    ],
+    "tmpfs": [
+      "/tmp:size=16m,mode=1777"
+    ],
+    "user": "999:988",
+    "volumes": [
+      "./data:/data"
+    ],
+    "working_dir": "/data"
+  }
+}
