@@ -1,5 +1,3 @@
-# rustdesk
+# RustDesk retired
 
-Pinned existing runtime for Coolify Raw Compose lifecycle management. Environment values stay in Coolify and VPS-only encrypted recovery archives. Existing volumes, bind mounts, networks, ports and service names are preserved. Automatic deploys and preview deployments are disabled.
-
-Use the checkpoint and runtime-parity gates in the migration execution directory before the first deployment. Image IDs require the verified archive or existing image cache; `pull_policy: never` prevents version changes. Maintenance jobs are explicit profiles and do not run on routine deployment.
+The owner requested removal on 11 December 2026. Do not recreate or deploy this resource. Its containers and dedicated WireGuard service are being removed from operation. The verified encrypted archive, original data, keys and configuration remain on the VPS for recovery. The previous package remains in Git history at e805686d89142bd563e46ec517b2a575f32a22a7.
