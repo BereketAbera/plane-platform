@@ -1,0 +1,6 @@
+.env
+*.dump
+*.age
+private/
+objects/
+recovery/
