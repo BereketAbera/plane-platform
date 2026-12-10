@@ -4,7 +4,7 @@
     "web": {
       "image": "ghcr.io/bereketabera/awushi-cloudgarden/web@sha256:8e40655ff9525d84c8c12e111bae3bdfe873dd1a4a6f0615e906190b3637aa99",
       "pull_policy": "missing",
-      "restart": "no",
+      "restart": "on-failure:5",
       "user": "101:101",
       "read_only": true,
       "cap_drop": [

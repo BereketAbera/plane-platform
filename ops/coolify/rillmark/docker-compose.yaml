@@ -4,7 +4,7 @@
     "web": {
       "image": "ghcr.io/bereketabera/rillmark/web@sha256:0641c33402a5eb2bce5dd185b9cdd6cf905057074c70ddaf4b81b8a73025de80",
       "pull_policy": "missing",
-      "restart": "no",
+      "restart": "on-failure:5",
       "user": "101:101",
       "read_only": true,
       "cap_drop": [
