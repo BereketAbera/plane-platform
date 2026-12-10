@@ -81,7 +81,8 @@
       "restart": "unless-stopped",
       "image": "sha256:8693151d76c8bee19eb9aacabaab9552092e8ae9db0ec125e0e25587b1994886",
       "pull_policy": "never",
-      "container_name": "betlens-staging-api-1"
+      "container_name": "betlens-staging-api-1",
+      "stop_grace_period": "60s"
     },
     "auth": {
       "command": null,
@@ -228,7 +229,8 @@
         }
       ],
       "pull_policy": "never",
-      "container_name": "betlens-staging-db-1"
+      "container_name": "betlens-staging-db-1",
+      "stop_grace_period": "60s"
     },
     "fixture-source": {
       "cap_drop": [
@@ -329,7 +331,8 @@
         }
       ],
       "pull_policy": "never",
-      "container_name": "betlens-staging-garage-1"
+      "container_name": "betlens-staging-garage-1",
+      "stop_grace_period": "60s"
     },
     "garage-init": {
       "command": null,
@@ -624,7 +627,8 @@
       ],
       "image": "sha256:616a40e63ae5105f98a1477eb5864dc9e501d3f5a7938a4c0e3c988edcb276de",
       "pull_policy": "never",
-      "container_name": "betlens-staging-worker-1"
+      "container_name": "betlens-staging-worker-1",
+      "stop_grace_period": "60s"
     }
   },
   "volumes": {
