@@ -1003,6 +1003,71 @@
           "condition": "service_healthy"
         }
       }
+    },
+    "mail-sink": {
+      "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
+      "restart": "no",
+      "networks": [
+        "wayline"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "profiles": [
+        "app"
+      ],
+      "cpus": "0.1",
+      "mem_limit": "128m",
+      "read_only": true,
+      "entrypoint": [
+        "python",
+        "-u",
+        "/run/mail-sink.py"
+      ],
+      "configs": [
+        {
+          "source": "mail-sink-code",
+          "target": "/run/mail-sink.py"
+        }
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8025/',timeout=2)"
+        ],
+        "interval": "15s",
+        "timeout": "3s",
+        "retries": 3
+      }
     }
   },
   "volumes": {
@@ -1031,6 +1096,9 @@
     },
     "rehearsal-nginx": {
       "content": "worker_processes 2;\npid /run/nginx.pid;\nevents { worker_connections 1024; }\nhttp {\n include /etc/nginx/mime.types;\n default_type application/octet-stream;\n access_log /dev/stdout;\n error_log /dev/stderr;\n map $$http_upgrade $$connection_upgrade { default upgrade; '' close; }\n server {\n  listen 8443 ssl;\n  server_name wayline-rehearsal.invalid;\n  ssl_certificate /run/secrets/rehearsal_cert;\n  ssl_certificate_key /run/secrets/rehearsal_key;\n  ssl_protocols TLSv1.2 TLSv1.3;\n  client_max_body_size 5m;\n  absolute_redirect off;\n  proxy_set_header Host $$http_host;\n  proxy_set_header X-Forwarded-Host $$http_host;\n  proxy_set_header X-Forwarded-Proto https;\n  proxy_set_header X-Forwarded-For $$remote_addr;\n  proxy_http_version 1.1;\n  add_header X-Robots-Tag \"noindex, nofollow\" always;\n  location /live { proxy_pass http://live:3000; proxy_set_header Upgrade $$http_upgrade; proxy_set_header Connection $$connection_upgrade; proxy_read_timeout 3600s; }\n  location /spaces { proxy_pass http://space:3000; }\n  location /god-mode { proxy_pass http://admin:3000; }\n  location /api { proxy_pass http://api:8000; }\n  location /auth { proxy_pass http://api:8000; }\n  location /static/ { proxy_pass http://api:8000; }\n  location /uploads { proxy_pass http://plane-minio:9000; }\n  location / { proxy_pass http://web:3000; }\n }\n}\n"
+    },
+    "mail-sink-code": {
+      "content": "\"\"\"Rehearsal-only SMTP sink. Stores message counts/hashes, never delivers mail.\"\"\"\nimport hashlib\nimport http.server\nimport json\nimport socketserver\nimport threading\n\nmessages = []\nlock = threading.Lock()\n\nclass SMTP(socketserver.StreamRequestHandler):\n    def reply(self, text):\n        self.wfile.write((text + '\\r\\n').encode())\n\n    def handle(self):\n        self.request.settimeout(30)\n        self.reply('220 rehearsal-only SMTP sink')\n        while True:\n            line = self.rfile.readline(16384)\n            if not line:\n                return\n            command = line.decode(errors='replace').strip().split(' ', 1)[0].upper()\n            if command in ('EHLO', 'HELO', 'MAIL', 'RCPT', 'RSET', 'NOOP'):\n                self.reply('250 OK')\n            elif command == 'DATA':\n                self.reply('354 End data with <CRLF>.<CRLF>')\n                digest = hashlib.sha256()\n                size = 0\n                while True:\n                    chunk = self.rfile.readline(1024 * 1024)\n                    if chunk in (b'.\\r\\n', b'.\\n'):\n                        break\n                    if not chunk or size > 10 * 1024 * 1024:\n                        return\n                    size += len(chunk)\n                    digest.update(chunk)\n                with lock:\n                    messages.append({'bytes': size, 'sha256': digest.hexdigest()})\n                self.reply('250 Captured locally, never delivered')\n            elif command == 'QUIT':\n                self.reply('221 Goodbye')\n                return\n            else:\n                self.reply('502 Unsupported')\n\nclass Stats(http.server.BaseHTTPRequestHandler):\n    def do_GET(self):\n        with lock:\n            body = json.dumps({'message_count': len(messages), 'messages': messages[-20:]}).encode()\n        self.send_response(200)\n        self.send_header('Content-Type', 'application/json')\n        self.send_header('Content-Length', str(len(body)))\n        self.end_headers()\n        self.wfile.write(body)\n\n    def log_message(self, *args):\n        pass\n\nclass Server(socketserver.ThreadingTCPServer):\n    allow_reuse_address = True\n    daemon_threads = True\n\nthreading.Thread(target=Server(('0.0.0.0', 1025), SMTP).serve_forever, daemon=True).start()\nhttp.server.ThreadingHTTPServer(('0.0.0.0', 8025), Stats).serve_forever()\n"
     }
   },
   "secrets": {
