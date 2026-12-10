@@ -694,7 +694,7 @@
           "CMD",
           "rabbitmq-diagnostics",
           "-q",
-          "ping"
+          "check_port_connectivity"
         ],
         "interval": "30s",
         "timeout": "15s",
@@ -1043,7 +1043,7 @@
       "profiles": [
         "app"
       ],
-      "cpus": "0.1",
+      "cpus": "0.25",
       "mem_limit": "128m",
       "read_only": true,
       "entrypoint": [
@@ -1065,8 +1065,9 @@
           "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8025/',timeout=2)"
         ],
         "interval": "15s",
-        "timeout": "3s",
-        "retries": 3
+        "timeout": "15s",
+        "retries": 3,
+        "start_period": "30s"
       }
     }
   },
