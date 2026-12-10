@@ -64,7 +64,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "api": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -162,7 +162,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "beat": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -216,7 +216,9 @@
         "IS_TEST": "1"
       },
       "entrypoint": [
-        "./bin/docker-entrypoint-beat.sh"
+        "/bin/bash",
+        "/run/wayline-job-entrypoint.sh",
+        "beat"
       ],
       "cpus": "0.2",
       "mem_limit": "256m",
@@ -260,7 +262,14 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always",
+      "configs": [
+        {
+          "source": "job_entrypoint",
+          "target": "/run/wayline-job-entrypoint.sh"
+        }
+      ],
+      "stop_signal": "SIGTERM"
     },
     "live": {
       "image": "docker.io/makeplane/plane-live:v1.4.3@sha256:30741b6d6552533ba3fa80c43a0282e2d6be7769f2840ce9792c1fdacdbce91e",
@@ -323,7 +332,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "space": {
       "image": "ghcr.io/bereketabera/wayline/space@sha256:a0cf0e9a719765a9f3daa8024f08a133206a7cb729422a30061cf22366dca7fa",
@@ -380,7 +389,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "web": {
       "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
@@ -444,7 +453,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "worker": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -499,7 +508,9 @@
         "IS_TEST": "1"
       },
       "entrypoint": [
-        "./bin/docker-entrypoint-worker.sh"
+        "/bin/bash",
+        "/run/wayline-job-entrypoint.sh",
+        "worker"
       ],
       "cpus": "2.0",
       "mem_limit": "1536m",
@@ -541,7 +552,14 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always",
+      "configs": [
+        {
+          "source": "job_entrypoint",
+          "target": "/run/wayline-job-entrypoint.sh"
+        }
+      ],
+      "stop_signal": "SIGTERM"
     },
     "plane-minio": {
       "image": "docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z-distroless@sha256:e6544a902f426f2b4e775b89f3c1cd78310dbffc262d1ed82e9800c1cb1b5885",
@@ -601,7 +619,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "plane-pgdb": {
       "image": "docker.io/library/postgres:15.19-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984",
@@ -666,7 +684,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "plane-rabbitmq": {
       "image": "docker.io/library/rabbitmq:3.13.7-management-alpine@sha256:606d8c0d6b3c18d1da9afc53bc7cdb2a8d5486df91b5a9830e9e07626c9ae281",
@@ -741,7 +759,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "plane-redis": {
       "image": "docker.io/valkey/valkey:7.2.15-alpine@sha256:f8c1a646f4b31ae4dc3980ff06723a20b533ea1123b9796d450d78ed53ad6d3e",
@@ -800,7 +818,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "migrator": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -886,7 +904,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "init-volumes": {
       "image": "docker.io/library/postgres:15.19-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984",
@@ -926,7 +944,7 @@
       "labels": [
         "traefik.enable=false"
       ],
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "rehearsal-proxy": {
       "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
@@ -1021,7 +1039,7 @@
           "condition": "service_healthy"
         }
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     },
     "mail-sink": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -1088,7 +1106,7 @@
         "retries": 3,
         "start_period": "30s"
       },
-      "pull_policy": "never"
+      "pull_policy": "always"
     }
   },
   "volumes": {
@@ -1120,6 +1138,9 @@
     },
     "mail-sink-code": {
       "file": "./mail-sink.py"
+    },
+    "job_entrypoint": {
+      "file": "./job-entrypoint.sh"
     }
   },
   "secrets": {
