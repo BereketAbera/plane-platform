@@ -64,7 +64,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "api": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -162,7 +162,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "beat": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -262,7 +262,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always",
+      "pull_policy": "missing",
       "configs": [
         {
           "source": "job_entrypoint",
@@ -332,7 +332,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "space": {
       "image": "ghcr.io/bereketabera/wayline/space@sha256:a0cf0e9a719765a9f3daa8024f08a133206a7cb729422a30061cf22366dca7fa",
@@ -389,7 +389,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "web": {
       "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
@@ -453,7 +453,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "worker": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -552,7 +552,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always",
+      "pull_policy": "missing",
       "configs": [
         {
           "source": "job_entrypoint",
@@ -619,7 +619,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "plane-pgdb": {
       "image": "docker.io/library/postgres:15.19-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984",
@@ -684,7 +684,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "plane-rabbitmq": {
       "image": "docker.io/library/rabbitmq:3.13.7-management-alpine@sha256:606d8c0d6b3c18d1da9afc53bc7cdb2a8d5486df91b5a9830e9e07626c9ae281",
@@ -759,7 +759,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "plane-redis": {
       "image": "docker.io/valkey/valkey:7.2.15-alpine@sha256:f8c1a646f4b31ae4dc3980ff06723a20b533ea1123b9796d450d78ed53ad6d3e",
@@ -818,7 +818,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "migrator": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -904,7 +904,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "init-volumes": {
       "image": "docker.io/library/postgres:15.19-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984",
@@ -944,7 +944,7 @@
       "labels": [
         "traefik.enable=false"
       ],
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "rehearsal-proxy": {
       "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
@@ -1039,7 +1039,7 @@
           "condition": "service_healthy"
         }
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     },
     "mail-sink": {
       "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
@@ -1106,7 +1106,7 @@
         "retries": 3,
         "start_period": "30s"
       },
-      "pull_policy": "always"
+      "pull_policy": "missing"
     }
   },
   "volumes": {
