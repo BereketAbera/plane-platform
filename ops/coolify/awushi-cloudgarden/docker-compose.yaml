@@ -1,0 +1,74 @@
+{
+  "name": "awushi-cloudgarden-coolify",
+  "services": {
+    "web": {
+      "image": "ghcr.io/bereketabera/awushi-cloudgarden/web@sha256:8e40655ff9525d84c8c12e111bae3bdfe873dd1a4a6f0615e906190b3637aa99",
+      "pull_policy": "missing",
+      "restart": "no",
+      "user": "101:101",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "0.25",
+      "mem_limit": "64m",
+      "pids_limit": 128,
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=16m,uid=101,gid=101,mode=1777"
+      ],
+      "stop_signal": "SIGQUIT",
+      "stop_grace_period": "30s",
+      "networks": {
+        "web": {
+          "ipv4_address": "172.30.71.10"
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8080/healthz"
+        ],
+        "interval": "10s",
+        "timeout": "3s",
+        "retries": 3,
+        "start_period": "10s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ]
+    }
+  },
+  "networks": {
+    "web": {
+      "name": "cf-awushi-cloudgarden",
+      "external": true
+    }
+  }
+}
