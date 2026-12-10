@@ -113,7 +113,8 @@
         "USE_MINIO": "${USE_MINIO:?Set securely before authorized rehearsal}",
         "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before authorized rehearsal}",
         "SECRET_KEY": "${SECRET_KEY:?Set securely before authorized rehearsal}",
-        "HOME": "/tmp"
+        "HOME": "/tmp",
+        "IS_TEST": "1"
       },
       "entrypoint": [
         "./bin/docker-entrypoint-api.sh"
@@ -209,7 +210,8 @@
         "USE_MINIO": "${USE_MINIO:?Set securely before authorized rehearsal}",
         "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before authorized rehearsal}",
         "SECRET_KEY": "${SECRET_KEY:?Set securely before authorized rehearsal}",
-        "HOME": "/tmp"
+        "HOME": "/tmp",
+        "IS_TEST": "1"
       },
       "entrypoint": [
         "./bin/docker-entrypoint-beat.sh"
@@ -487,7 +489,8 @@
         "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before authorized rehearsal}",
         "SECRET_KEY": "${SECRET_KEY:?Set securely before authorized rehearsal}",
         "HOME": "/tmp",
-        "CELERY_WORKER_CONCURRENCY": "4"
+        "CELERY_WORKER_CONCURRENCY": "4",
+        "IS_TEST": "1"
       },
       "entrypoint": [
         "./bin/docker-entrypoint-worker.sh"
@@ -836,7 +839,8 @@
         "USE_MINIO": "${USE_MINIO:?Set securely before authorized rehearsal}",
         "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before authorized rehearsal}",
         "SECRET_KEY": "${SECRET_KEY:?Set securely before authorized rehearsal}",
-        "HOME": "/tmp"
+        "HOME": "/tmp",
+        "IS_TEST": "1"
       },
       "entrypoint": [
         "./bin/docker-entrypoint-migrator.sh"
@@ -976,9 +980,6 @@
       "command": [
         "-g",
         "daemon off;"
-      ],
-      "ports": [
-        "127.0.0.1:19443:8443"
       ],
       "configs": [
         {
