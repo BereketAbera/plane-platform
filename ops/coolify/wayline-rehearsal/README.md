@@ -11,3 +11,5 @@ Restart policy is deliberately `no`: after a host reboot, verify network isolati
 The private endpoint uses the name `wayline-rehearsal.invalid` and a rehearsal-only CA. Tests explicitly trust that CA; they never disable TLS verification or modify system trust or DNS. Docker DNS resolves only same-network services; external forwarding is pointed to an unavailable loopback resolver and tested to fail.
 
 No production data or secrets belong in this repository. Rehearsal data, credentials, TLS keys and evidence are root-readable under `/srv/wayline-rehearsal-20261210`. Keep an encrypted, verified off-host recovery copy. Do not use Docker prune or remove a volume without identifying this exact rehearsal's resources.
+
+Coolify 4.7.10: leave the custom start command empty and set runtime `COMPOSE_PROFILES=data`, then `data,app`, and briefly `data,app,jobs` only for the controlled job test. Its raw custom-start path executes in the helper but injects host paths. The normal raw Compose startup executes on the host. Preserve the repository so the read-only mail sink can mount `mail-sink.py` as a file-backed config.
