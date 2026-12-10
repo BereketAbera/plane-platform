@@ -1,0 +1,1244 @@
+{
+  "name": "wayline-target-rehearsal-1210",
+  "services": {
+    "admin": {
+      "image": "ghcr.io/bereketabera/wayline/admin@sha256:c8edb3cbabedf7bace4137ad7c431ec0be1c5483dc2eeb2547816bfb45e0b177",
+      "profiles": [
+        "app"
+      ],
+      "restart": "no",
+      "networks": [
+        "app"
+      ],
+      "user": "101:101",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {},
+      "tmpfs": [
+        "/var/cache/nginx:rw,nosuid,nodev,size=32m,uid=101,gid=101,mode=0750",
+        "/run:rw,nosuid,nodev,size=1m,uid=101,gid=101,mode=0750",
+        "/tmp:rw,nosuid,nodev,size=8m,uid=101,gid=101,mode=1777"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "128m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:3000/god-mode/"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "api": {
+      "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
+      "profiles": [
+        "app"
+      ],
+      "restart": "no",
+      "networks": [
+        "app",
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "API_KEY_RATE_LIMIT": "60/minute",
+        "CORS_ALLOWED_ORIGINS": "https://wayline-rehearsal.invalid:19443",
+        "DEBUG": "0",
+        "DOCKERIZED": "1",
+        "ENABLE_DRF_SPECTACULAR": "0",
+        "ENABLE_SIGNUP": "0",
+        "GUNICORN_WORKERS": "3",
+        "MINIO_ENDPOINT_SSL": "1",
+        "SENTRY_DSN": "",
+        "SENTRY_ENVIRONMENT": "",
+        "WEB_URL": "https://wayline-rehearsal.invalid:19443",
+        "AMQP_URL": "amqp://${WAYLINE_RABBITMQ_USER:?Required}:${WAYLINE_RABBITMQ_PASSWORD:?Required}@plane-rabbitmq:5672/%2F",
+        "DATABASE_URL": "postgresql://wayline_app:${WAYLINE_PG_PASSWORD:?Required}@plane-pgdb:5432/plane",
+        "REDIS_URL": "redis://plane-redis:6379/",
+        "AWS_ACCESS_KEY_ID": "${WAYLINE_S3_USER:?Required}",
+        "AWS_S3_BUCKET_NAME": "uploads",
+        "AWS_S3_ENDPOINT_URL": "http://plane-minio:9000",
+        "AWS_SECRET_ACCESS_KEY": "${WAYLINE_S3_PASSWORD:?Required}",
+        "FILE_SIZE_LIMIT": "${FILE_SIZE_LIMIT:?Set securely before approved production deployment}",
+        "MINIO_ROOT_PASSWORD": "${WAYLINE_S3_PASSWORD:?Required}",
+        "MINIO_ROOT_USER": "${WAYLINE_S3_USER:?Required}",
+        "USE_MINIO": "${USE_MINIO:?Set securely before approved production deployment}",
+        "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before approved production deployment}",
+        "SECRET_KEY": "${SECRET_KEY:?Set securely before approved production deployment}",
+        "HOME": "/tmp",
+        "IS_TEST": "1"
+      },
+      "entrypoint": [
+        "./bin/docker-entrypoint-api.sh"
+      ],
+      "cpus": "3.0",
+      "mem_limit": "2g",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/',timeout=3)"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "depends_on": {
+        "plane-pgdb": {
+          "condition": "service_healthy"
+        },
+        "plane-redis": {
+          "condition": "service_healthy"
+        },
+        "plane-rabbitmq": {
+          "condition": "service_healthy"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "beat": {
+      "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
+      "profiles": [
+        "jobs"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "API_KEY_RATE_LIMIT": "60/minute",
+        "CORS_ALLOWED_ORIGINS": "https://wayline-rehearsal.invalid:19443",
+        "DEBUG": "0",
+        "DOCKERIZED": "1",
+        "ENABLE_DRF_SPECTACULAR": "0",
+        "ENABLE_SIGNUP": "0",
+        "GUNICORN_WORKERS": "3",
+        "MINIO_ENDPOINT_SSL": "1",
+        "SENTRY_DSN": "",
+        "SENTRY_ENVIRONMENT": "",
+        "WEB_URL": "https://wayline-rehearsal.invalid:19443",
+        "AMQP_URL": "amqp://${WAYLINE_RABBITMQ_USER:?Required}:${WAYLINE_RABBITMQ_PASSWORD:?Required}@plane-rabbitmq:5672/%2F",
+        "DATABASE_URL": "postgresql://wayline_app:${WAYLINE_PG_PASSWORD:?Required}@plane-pgdb:5432/plane",
+        "REDIS_URL": "redis://plane-redis:6379/",
+        "AWS_ACCESS_KEY_ID": "${WAYLINE_S3_USER:?Required}",
+        "AWS_S3_BUCKET_NAME": "uploads",
+        "AWS_S3_ENDPOINT_URL": "http://plane-minio:9000",
+        "AWS_SECRET_ACCESS_KEY": "${WAYLINE_S3_PASSWORD:?Required}",
+        "FILE_SIZE_LIMIT": "${FILE_SIZE_LIMIT:?Set securely before approved production deployment}",
+        "MINIO_ROOT_PASSWORD": "${WAYLINE_S3_PASSWORD:?Required}",
+        "MINIO_ROOT_USER": "${WAYLINE_S3_USER:?Required}",
+        "USE_MINIO": "${USE_MINIO:?Set securely before approved production deployment}",
+        "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before approved production deployment}",
+        "SECRET_KEY": "${SECRET_KEY:?Set securely before approved production deployment}",
+        "HOME": "/tmp",
+        "IS_TEST": "1",
+        "PYTHONPATH": "/run"
+      },
+      "entrypoint": [
+        "/bin/bash",
+        "/run/wayline-job-entrypoint.sh",
+        "beat"
+      ],
+      "cpus": "1.0",
+      "mem_limit": "256m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "/run/wayline-job-healthcheck.py"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "300s"
+      },
+      "depends_on": {
+        "plane-pgdb": {
+          "condition": "service_healthy"
+        },
+        "plane-redis": {
+          "condition": "service_healthy"
+        },
+        "plane-rabbitmq": {
+          "condition": "service_healthy"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "60s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing",
+      "configs": [
+        {
+          "source": "job_entrypoint",
+          "target": "/run/wayline-job-entrypoint.sh"
+        },
+        {
+          "source": "job_healthcheck",
+          "target": "/run/wayline-job-healthcheck.py"
+        },
+        {
+          "source": "job_scheduler",
+          "target": "/run/wayline_scheduler.py",
+          "mode": 292
+        }
+      ],
+      "stop_signal": "SIGTERM",
+      "init": true
+    },
+    "live": {
+      "image": "docker.io/makeplane/plane-live:v1.4.3@sha256:30741b6d6552533ba3fa80c43a0282e2d6be7769f2840ce9792c1fdacdbce91e",
+      "profiles": [
+        "app"
+      ],
+      "restart": "no",
+      "networks": [
+        "app",
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "API_BASE_URL": "http://api:8000/",
+        "LIVE_BASE_PATH": "/live",
+        "REDIS_URL": "redis://plane-redis:6379/",
+        "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before approved production deployment}",
+        "SECRET_KEY": "${SECRET_KEY:?Set securely before approved production deployment}"
+      },
+      "cpus": "1.0",
+      "mem_limit": "768m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3000/live/health',r=>process.exit(r.statusCode<400?0:1)).on('error',()=>process.exit(1))"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "space": {
+      "image": "ghcr.io/bereketabera/wayline/space@sha256:a0cf0e9a719765a9f3daa8024f08a133206a7cb729422a30061cf22366dca7fa",
+      "profiles": [
+        "app"
+      ],
+      "restart": "no",
+      "networks": [
+        "app"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {},
+      "cpus": "0.5",
+      "mem_limit": "384m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3000/spaces/',r=>process.exit(r.statusCode<400?0:1)).on('error',()=>process.exit(1))"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "web": {
+      "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
+      "profiles": [
+        "app"
+      ],
+      "restart": "no",
+      "networks": [
+        "app"
+      ],
+      "user": "101:101",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {},
+      "tmpfs": [
+        "/var/cache/nginx:rw,nosuid,nodev,size=32m,uid=101,gid=101,mode=0750",
+        "/run:rw,nosuid,nodev,size=1m,uid=101,gid=101,mode=0750",
+        "/tmp:rw,nosuid,nodev,size=8m,uid=101,gid=101,mode=1777"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "128m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:3000/"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "worker": {
+      "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
+      "profiles": [
+        "jobs"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "API_KEY_RATE_LIMIT": "60/minute",
+        "CORS_ALLOWED_ORIGINS": "https://wayline-rehearsal.invalid:19443",
+        "DEBUG": "0",
+        "DOCKERIZED": "1",
+        "ENABLE_DRF_SPECTACULAR": "0",
+        "ENABLE_SIGNUP": "0",
+        "GUNICORN_WORKERS": "3",
+        "MINIO_ENDPOINT_SSL": "1",
+        "SENTRY_DSN": "",
+        "SENTRY_ENVIRONMENT": "",
+        "WEB_URL": "https://wayline-rehearsal.invalid:19443",
+        "AMQP_URL": "amqp://${WAYLINE_RABBITMQ_USER:?Required}:${WAYLINE_RABBITMQ_PASSWORD:?Required}@plane-rabbitmq:5672/%2F",
+        "DATABASE_URL": "postgresql://wayline_app:${WAYLINE_PG_PASSWORD:?Required}@plane-pgdb:5432/plane",
+        "REDIS_URL": "redis://plane-redis:6379/",
+        "AWS_ACCESS_KEY_ID": "${WAYLINE_S3_USER:?Required}",
+        "AWS_S3_BUCKET_NAME": "uploads",
+        "AWS_S3_ENDPOINT_URL": "http://plane-minio:9000",
+        "AWS_SECRET_ACCESS_KEY": "${WAYLINE_S3_PASSWORD:?Required}",
+        "FILE_SIZE_LIMIT": "${FILE_SIZE_LIMIT:?Set securely before approved production deployment}",
+        "MINIO_ROOT_PASSWORD": "${WAYLINE_S3_PASSWORD:?Required}",
+        "MINIO_ROOT_USER": "${WAYLINE_S3_USER:?Required}",
+        "USE_MINIO": "${USE_MINIO:?Set securely before approved production deployment}",
+        "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before approved production deployment}",
+        "SECRET_KEY": "${SECRET_KEY:?Set securely before approved production deployment}",
+        "HOME": "/tmp",
+        "CELERY_WORKER_CONCURRENCY": "4",
+        "IS_TEST": "1"
+      },
+      "entrypoint": [
+        "/bin/bash",
+        "/run/wayline-job-entrypoint.sh",
+        "worker"
+      ],
+      "cpus": "2.0",
+      "mem_limit": "1536m",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "celery -A plane inspect ping -d \"celery@$$(hostname)\" -t 10"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "depends_on": {
+        "plane-pgdb": {
+          "condition": "service_healthy"
+        },
+        "plane-redis": {
+          "condition": "service_healthy"
+        },
+        "plane-rabbitmq": {
+          "condition": "service_healthy"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "60s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing",
+      "configs": [
+        {
+          "source": "job_entrypoint",
+          "target": "/run/wayline-job-entrypoint.sh"
+        }
+      ],
+      "stop_signal": "SIGTERM",
+      "init": true
+    },
+    "plane-minio": {
+      "image": "docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z-distroless@sha256:e6544a902f426f2b4e775b89f3c1cd78310dbffc262d1ed82e9800c1cb1b5885",
+      "profiles": [
+        "data"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "MINIO_ROOT_PASSWORD": "${WAYLINE_S3_PASSWORD:?Required}",
+        "MINIO_ROOT_USER": "${WAYLINE_S3_USER:?Required}"
+      },
+      "command": [
+        "server",
+        "/data",
+        "--console-address",
+        ":9090"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1777"
+      ],
+      "volumes": [
+        "plane-minio-data:/data"
+      ],
+      "cpus": "1.0",
+      "mem_limit": "1536m",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "plane-pgdb": {
+      "image": "docker.io/library/postgres:15.19-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984",
+      "profiles": [
+        "data"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "70:70",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "POSTGRES_DB": "plane",
+        "POSTGRES_PASSWORD": "${WAYLINE_PG_BOOTSTRAP_PASSWORD:?Required}",
+        "POSTGRES_USER": "wayline_bootstrap",
+        "PGDATA": "/var/lib/postgresql/data/plane"
+      },
+      "volumes": [
+        "plane-pgdb-data:/var/lib/postgresql/data"
+      ],
+      "cpus": "4.0",
+      "mem_limit": "4g",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "sh",
+          "-c",
+          "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "60s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "plane-rabbitmq": {
+      "image": "docker.io/library/rabbitmq:3.13.7-management-alpine@sha256:606d8c0d6b3c18d1da9afc53bc7cdb2a8d5486df91b5a9830e9e07626c9ae281",
+      "profiles": [
+        "data"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "100:101",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "RABBITMQ_DEFAULT_PASS": "${WAYLINE_RABBITMQ_PASSWORD:?Required}",
+        "RABBITMQ_DEFAULT_USER": "${WAYLINE_RABBITMQ_USER:?Required}",
+        "RABBITMQ_DEFAULT_VHOST": "/"
+      },
+      "volumes": [
+        "plane-rabbitmq-data:/var/lib/rabbitmq"
+      ],
+      "cpus": "1.0",
+      "mem_limit": "1g",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "rabbitmq-diagnostics",
+          "-q",
+          "check_port_connectivity",
+          "--address",
+          "127.0.0.1",
+          "--timeout",
+          "5"
+        ],
+        "interval": "30s",
+        "timeout": "30s",
+        "retries": 5,
+        "start_period": "120s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "60s",
+      "configs": [
+        {
+          "source": "rabbitmq-memory",
+          "target": "/etc/rabbitmq/conf.d/20-memory.conf"
+        }
+      ],
+      "hostname": "plane-rabbitmq",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "plane-redis": {
+      "image": "docker.io/valkey/valkey:7.2.15-alpine@sha256:f8c1a646f4b31ae4dc3980ff06723a20b533ea1123b9796d450d78ed53ad6d3e",
+      "profiles": [
+        "data"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "999:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {},
+      "volumes": [
+        "plane-redis-data:/data"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "512m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "valkey-cli",
+          "ping"
+        ],
+        "interval": "30s",
+        "timeout": "15s",
+        "retries": 5,
+        "start_period": "60s"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "migrator": {
+      "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
+      "profiles": [
+        "migrate"
+      ],
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {
+        "API_KEY_RATE_LIMIT": "60/minute",
+        "CORS_ALLOWED_ORIGINS": "https://wayline-rehearsal.invalid:19443",
+        "DEBUG": "0",
+        "DOCKERIZED": "1",
+        "ENABLE_DRF_SPECTACULAR": "0",
+        "ENABLE_SIGNUP": "0",
+        "GUNICORN_WORKERS": "3",
+        "MINIO_ENDPOINT_SSL": "1",
+        "SENTRY_DSN": "",
+        "SENTRY_ENVIRONMENT": "",
+        "WEB_URL": "https://wayline-rehearsal.invalid:19443",
+        "AMQP_URL": "amqp://${WAYLINE_RABBITMQ_USER:?Required}:${WAYLINE_RABBITMQ_PASSWORD:?Required}@plane-rabbitmq:5672/%2F",
+        "DATABASE_URL": "postgresql://wayline_app:${WAYLINE_PG_PASSWORD:?Required}@plane-pgdb:5432/plane",
+        "REDIS_URL": "redis://plane-redis:6379/",
+        "AWS_ACCESS_KEY_ID": "${WAYLINE_S3_USER:?Required}",
+        "AWS_S3_BUCKET_NAME": "uploads",
+        "AWS_S3_ENDPOINT_URL": "http://plane-minio:9000",
+        "AWS_SECRET_ACCESS_KEY": "${WAYLINE_S3_PASSWORD:?Required}",
+        "FILE_SIZE_LIMIT": "${FILE_SIZE_LIMIT:?Set securely before approved production deployment}",
+        "MINIO_ROOT_PASSWORD": "${WAYLINE_S3_PASSWORD:?Required}",
+        "MINIO_ROOT_USER": "${WAYLINE_S3_USER:?Required}",
+        "USE_MINIO": "${USE_MINIO:?Set securely before approved production deployment}",
+        "LIVE_SERVER_SECRET_KEY": "${LIVE_SERVER_SECRET_KEY:?Set securely before approved production deployment}",
+        "SECRET_KEY": "${SECRET_KEY:?Set securely before approved production deployment}",
+        "HOME": "/tmp",
+        "IS_TEST": "1"
+      },
+      "entrypoint": [
+        "./bin/docker-entrypoint-migrator.sh"
+      ],
+      "cpus": "3.0",
+      "mem_limit": "2g",
+      "depends_on": {
+        "plane-pgdb": {
+          "condition": "service_healthy"
+        },
+        "plane-redis": {
+          "condition": "service_healthy"
+        },
+        "plane-rabbitmq": {
+          "condition": "service_healthy"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "pull_policy": "missing"
+    },
+    "init-volumes": {
+      "image": "docker.io/library/postgres:15.19-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984",
+      "profiles": [
+        "init"
+      ],
+      "restart": "no",
+      "network_mode": "none",
+      "user": "0:0",
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": [
+        "CHOWN",
+        "FOWNER",
+        "DAC_OVERRIDE"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "read_only": true,
+      "cpus": "0.1",
+      "mem_limit": "64m",
+      "entrypoint": [
+        "/bin/sh",
+        "-ec"
+      ],
+      "command": [
+        "mkdir -p /mnt/postgres/plane; chown 70:70 /mnt/postgres /mnt/postgres/plane; chmod 0700 /mnt/postgres/plane; chown 999:1000 /mnt/redis; chown 100:101 /mnt/rabbitmq; chown 1000:1000 /mnt/silo"
+      ],
+      "volumes": [
+        "plane-pgdb-data:/mnt/postgres",
+        "plane-redis-data:/mnt/redis",
+        "plane-rabbitmq-data:/mnt/rabbitmq",
+        "plane-minio-data:/mnt/silo"
+      ],
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "pull_policy": "missing"
+    },
+    "gateway": {
+      "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
+      "profiles": [
+        "app"
+      ],
+      "restart": "no",
+      "networks": {
+        "app": {},
+        "data": {},
+        "ingress": {
+          "ipv4_address": "172.30.61.10"
+        }
+      },
+      "user": "101:101",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {},
+      "tmpfs": [
+        "/var/cache/nginx:rw,nosuid,nodev,size=32m,uid=101,gid=101,mode=0750",
+        "/run:rw,nosuid,nodev,size=1m,uid=101,gid=101,mode=0750",
+        "/tmp:rw,nosuid,nodev,size=8m,uid=101,gid=101,mode=1777"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "128m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "sh",
+          "-c",
+          "kill -0 $$(cat /run/nginx.pid)"
+        ],
+        "interval": "15s",
+        "timeout": "3s",
+        "retries": 5
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "entrypoint": [
+        "nginx"
+      ],
+      "command": [
+        "-g",
+        "daemon off;"
+      ],
+      "configs": [
+        {
+          "source": "gateway-nginx",
+          "target": "/etc/nginx/nginx.conf"
+        }
+      ],
+      "pull_policy": "missing"
+    },
+    "verification-proxy": {
+      "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
+      "profiles": [
+        "acceptance"
+      ],
+      "restart": "no",
+      "networks": [
+        "app"
+      ],
+      "user": "101:101",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "environment": {},
+      "tmpfs": [
+        "/var/cache/nginx:rw,nosuid,nodev,size=32m,uid=101,gid=101,mode=0750",
+        "/run:rw,nosuid,nodev,size=1m,uid=101,gid=101,mode=0750",
+        "/tmp:rw,nosuid,nodev,size=8m,uid=101,gid=101,mode=1777"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "128m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "sh",
+          "-c",
+          "kill -0 $$(cat /run/nginx.pid)"
+        ],
+        "interval": "15s",
+        "timeout": "3s",
+        "retries": 5
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "stop_grace_period": "30s",
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "entrypoint": [
+        "nginx"
+      ],
+      "command": [
+        "-g",
+        "daemon off;"
+      ],
+      "configs": [
+        {
+          "source": "verification-nginx",
+          "target": "/etc/nginx/nginx.conf"
+        }
+      ],
+      "pull_policy": "missing",
+      "secrets": [
+        "verification_cert",
+        "verification_key"
+      ]
+    },
+    "mail-sink": {
+      "image": "ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2",
+      "restart": "no",
+      "networks": [
+        "data"
+      ],
+      "user": "1000:1000",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "profiles": [
+        "app"
+      ],
+      "cpus": "0.25",
+      "mem_limit": "128m",
+      "read_only": true,
+      "entrypoint": [
+        "python",
+        "-u",
+        "/run/mail-sink.py"
+      ],
+      "configs": [
+        {
+          "source": "mail-sink-code",
+          "target": "/run/mail-sink.py"
+        }
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8025/',timeout=2)"
+        ],
+        "interval": "15s",
+        "timeout": "15s",
+        "retries": 3,
+        "start_period": "30s"
+      },
+      "pull_policy": "missing"
+    }
+  },
+  "volumes": {
+    "plane-minio-data": {
+      "name": "wayline-target-rehearsal-1210-plane-minio-data"
+    },
+    "plane-pgdb-data": {
+      "name": "wayline-target-rehearsal-1210-plane-pgdb-data"
+    },
+    "plane-rabbitmq-data": {
+      "name": "wayline-target-rehearsal-1210-plane-rabbitmq-data"
+    },
+    "plane-redis-data": {
+      "name": "wayline-target-rehearsal-1210-plane-redis-data"
+    }
+  },
+  "networks": {
+    "ingress": {
+      "external": true,
+      "name": "wayline-target-rh-ingress"
+    },
+    "app": {
+      "external": true,
+      "name": "wayline-target-rh-app"
+    },
+    "data": {
+      "external": true,
+      "name": "wayline-target-rh-data"
+    }
+  },
+  "configs": {
+    "rabbitmq-memory": {
+      "content": "vm_memory_high_watermark.absolute = 512Mi\n"
+    },
+    "job_entrypoint": {
+      "file": "./job-entrypoint.sh"
+    },
+    "job_healthcheck": {
+      "file": "./job-healthcheck.py"
+    },
+    "gateway-nginx": {
+      "content": "worker_processes 2;\npid /run/nginx.pid;\nevents { worker_connections 1024; }\nhttp {\n include /etc/nginx/mime.types;\n default_type application/octet-stream;\n resolver 127.0.0.11 valid=10s ipv6=off;\n resolver_timeout 2s;\n access_log /dev/stdout;\n error_log /dev/stderr;\n map $$http_upgrade $$connection_upgrade { default upgrade; '' close; }\n server {\n  listen 8080;\n  server_name wayline-rehearsal.invalid;\n  client_max_body_size 5m;\n  absolute_redirect off;\n  proxy_set_header Host $$http_host;\n  proxy_set_header X-Forwarded-Host $$http_host;\n  proxy_set_header X-Forwarded-Proto https;\n  proxy_set_header X-Forwarded-For $$remote_addr;\n  proxy_http_version 1.1;\n\n  location /live { set $$backend live:3000; proxy_pass http://$$backend; proxy_set_header Host $$http_host; proxy_set_header X-Forwarded-Host $$http_host; proxy_set_header X-Forwarded-Proto https; proxy_set_header X-Forwarded-For $$remote_addr; proxy_set_header Upgrade $$http_upgrade; proxy_set_header Connection $$connection_upgrade; proxy_read_timeout 3600s; }\n  location /spaces { set $$backend space:3000; proxy_pass http://$$backend; }\n  location /god-mode { set $$backend admin:3000; proxy_pass http://$$backend; }\n  location /api { set $$backend api:8000; proxy_pass http://$$backend; }\n  location /auth { set $$backend api:8000; proxy_pass http://$$backend; }\n  location /static/ { set $$backend api:8000; proxy_pass http://$$backend; }\n  location /uploads { set $$backend plane-minio:9000; proxy_pass http://$$backend; }\n  location / { set $$backend web:3000; proxy_pass http://$$backend; }\n }\n server { listen 8081; server_name _; add_header Retry-After 600 always; location / { return 503 \"Wayline maintenance\\n\"; } }\n}\n"
+    },
+    "verification-nginx": {
+      "content": "worker_processes 1;\npid /run/nginx.pid;\nevents { worker_connections 1024; }\nhttp {\n map $$http_upgrade $$connection_upgrade { default upgrade; '' close; }\n server {\n  listen 8443 ssl;\n  server_name wayline-rehearsal.invalid;\n  ssl_certificate /run/secrets/verification_cert;\n  ssl_certificate_key /run/secrets/verification_key;\n  ssl_protocols TLSv1.2 TLSv1.3;\n  client_max_body_size 5m;\n  location / {\n   proxy_pass http://gateway:8080;\n   proxy_redirect off;\n   proxy_http_version 1.1;\n   proxy_set_header Host $$http_host;\n   proxy_set_header X-Forwarded-Host $$http_host;\n   proxy_set_header X-Forwarded-Proto https;\n   proxy_set_header X-Forwarded-For $$remote_addr;\n   proxy_set_header Upgrade $$http_upgrade;\n   proxy_set_header Connection $$connection_upgrade;\n   proxy_read_timeout 3600s;\n  }\n }\n}\n"
+    },
+    "mail-sink-code": {
+      "file": "./mail-sink.py"
+    },
+    "job_scheduler": {
+      "file": "./wayline_scheduler.py"
+    }
+  },
+  "secrets": {
+    "verification_cert": {
+      "file": "/srv/wayline-rehearsal-20261210/private/tls/server.crt"
+    },
+    "verification_key": {
+      "file": "/srv/wayline-rehearsal-20261210/private/tls/server.key"
+    }
+  }
+}
