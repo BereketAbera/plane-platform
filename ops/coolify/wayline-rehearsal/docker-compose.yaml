@@ -225,14 +225,13 @@
       "healthcheck": {
         "test": [
           "CMD",
-          "pgrep",
-          "-f",
-          "celery -A plane beat"
+          "python",
+          "/run/wayline-job-healthcheck.py"
         ],
         "interval": "30s",
         "timeout": "15s",
         "retries": 5,
-        "start_period": "60s"
+        "start_period": "300s"
       },
       "depends_on": {
         "plane-pgdb": {
@@ -267,9 +266,14 @@
         {
           "source": "job_entrypoint",
           "target": "/run/wayline-job-entrypoint.sh"
+        },
+        {
+          "source": "job_healthcheck",
+          "target": "/run/wayline-job-healthcheck.py"
         }
       ],
-      "stop_signal": "SIGTERM"
+      "stop_signal": "SIGTERM",
+      "init": true
     },
     "live": {
       "image": "docker.io/makeplane/plane-live:v1.4.3@sha256:30741b6d6552533ba3fa80c43a0282e2d6be7769f2840ce9792c1fdacdbce91e",
@@ -559,7 +563,8 @@
           "target": "/run/wayline-job-entrypoint.sh"
         }
       ],
-      "stop_signal": "SIGTERM"
+      "stop_signal": "SIGTERM",
+      "init": true
     },
     "plane-minio": {
       "image": "docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z-distroless@sha256:e6544a902f426f2b4e775b89f3c1cd78310dbffc262d1ed82e9800c1cb1b5885",
@@ -1141,6 +1146,9 @@
     },
     "job_entrypoint": {
       "file": "./job-entrypoint.sh"
+    },
+    "job_healthcheck": {
+      "file": "./job-healthcheck.py"
     }
   },
   "secrets": {
