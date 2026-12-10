@@ -464,7 +464,8 @@
       "environment": {
         "MP_MAX_MESSAGES": "${MIG_MAILPIT_MP_MAX_MESSAGES}",
         "MP_SMTP_AUTH_ACCEPT_ANY": "${MIG_MAILPIT_MP_SMTP_AUTH_ACCEPT_ANY}",
-        "MP_SMTP_AUTH_ALLOW_INSECURE": "${MIG_MAILPIT_MP_SMTP_AUTH_ALLOW_INSECURE}"
+        "MP_SMTP_AUTH_ALLOW_INSECURE": "${MIG_MAILPIT_MP_SMTP_AUTH_ALLOW_INSECURE}",
+        "MP_DATABASE": "/data/mailpit.db"
       },
       "healthcheck": {
         "test": [
@@ -505,7 +506,17 @@
       ],
       "restart": "unless-stopped",
       "pull_policy": "never",
-      "container_name": "betlens-staging-mailpit-1"
+      "container_name": "betlens-staging-mailpit-1",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/betlens-staging/state/mailpit",
+          "target": "/data",
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ]
     },
     "migrate": {
       "command": null,
