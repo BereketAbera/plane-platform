@@ -24,6 +24,7 @@ COPY licenses/ /usr/share/licenses/wayline/
 # Fails the build if any string does not match exactly as expected. /opt/wayline/edited-files.txt lists
 # the result and check_image.py proves it.
 RUN ["python", "/opt/wayline/edit_strings.py", "--root", "/code", "--manifest", "/opt/wayline/edited-files.txt"]
+RUN ["python", "/opt/wayline/install_page_history.py", "--root", "/code", "--manifest", "/opt/wayline/edited-files.txt"]
 
 # CVE-2026-102268 in the base image's PyJWT. Hash-pinned, a wheel only, and no other package changes.
 RUN ["pip", "install", "--no-deps", "--require-hashes", "--only-binary=:all:", "--no-cache-dir", "--disable-pip-version-check", "--root-user-action=ignore", "--requirement", "/opt/wayline/pyjwt-requirements.txt"]

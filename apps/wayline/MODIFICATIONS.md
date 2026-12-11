@@ -181,6 +181,15 @@ any of this, so this section records what was done and is not a legal claim eith
 
 Moving to an upstream release that carries the AGPL header would end the need for the replacement and the flattening.
 
+## Page-history reliability (11 December 2026)
+
+The backend replaces the pinned `plane/bgtasks/page_version_task.py` with its AGPL-preserving revision in
+`backend/runtime/page_version_task.py`. It uses the model's `description_json` field, serializes history updates with
+a page-row transaction lock, and treats a repeated identical version as already recorded. The existing ten-minute
+coalescing window and twenty-version retention remain. Unexpected failures are reported to Celery instead of silently
+acknowledged; transient database errors retry at most three times with backoff. Late acknowledgement is enabled for
+this idempotent task. Installation checks the exact original source hash and records the replacement in the image manifest.
+
 **What the owner should confirm.** This section had not been confirmed when images were first published: the first push of this directory went ahead on 2026-11-05, and each later push to main that changes it publishes too.
 
 - [ ] This section, all of it: the file replaced, the image flattened, and publishing with no requirement that the repository be private.

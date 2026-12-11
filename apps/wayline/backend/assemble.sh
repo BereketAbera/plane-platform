@@ -25,3 +25,5 @@ cp -R "$here/templates/emails" "$context/templates/"
 cp "$here/edit_strings.py" "$here/check_image.py" "$here/check_db.py" "$here/assets/Logo.png" "$here/pyjwt-requirements.txt" "$context/wayline/"
 # In its own directory: beside those scripts, it would shadow the standard library's email package when they run.
 cp -R "$here/vendor" "$context/wayline/vendor"
+cp "$here/install_page_history.py" "$here/check_page_history.py" "$context/wayline/"
+cp -R "$here/runtime" "$context/wayline/runtime"
