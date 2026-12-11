@@ -1,0 +1,45 @@
+# Candidate publishing only. No production branch, tag or deployment is updated.
+name: Wayline history candidate
+
+on:
+  push:
+    branches: [codex/vps-coolify-migrations-20261211]
+    paths:
+      - .github/workflows/wayline-history-candidate.yml
+      - scripts/ci/publish-history-candidate.sh
+      - apps/wayline/backend/runtime/page_version_task.py
+      - apps/wayline/backend/install_page_history.py
+      - apps/wayline/backend/check_page_history.py
+      - apps/wayline/runtime/Dockerfile.backend-history-fix
+      - apps/wayline/MODIFICATIONS.md
+
+permissions: {}
+concurrency:
+  group: wayline-history-candidate
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify existing publication policy
+        run: apps/wayline/scripts/publish-gate.sh ghcr.io/bereketabera/wayline
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: network=host
+      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build, verify every layer, and publish candidate
+        env:
+          PLATFORM: linux/amd64
+        run: bash scripts/ci/publish-history-candidate.sh
