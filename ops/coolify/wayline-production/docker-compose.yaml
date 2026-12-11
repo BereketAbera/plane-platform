@@ -6,7 +6,7 @@
       "profiles": [
         "app"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "app"
       ],
@@ -71,7 +71,7 @@
       "profiles": [
         "app"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "app",
         "data"
@@ -170,7 +170,7 @@
       "profiles": [
         "jobs"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "data"
       ],
@@ -287,7 +287,7 @@
       "profiles": [
         "app"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "app",
         "data"
@@ -352,7 +352,7 @@
       "profiles": [
         "app"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "app"
       ],
@@ -410,7 +410,7 @@
       "profiles": [
         "app"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "app"
       ],
@@ -475,7 +475,7 @@
       "profiles": [
         "jobs"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "data"
       ],
@@ -582,7 +582,7 @@
       "profiles": [
         "data"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "data"
       ],
@@ -643,7 +643,7 @@
       "profiles": [
         "data"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "data"
       ],
@@ -709,7 +709,7 @@
       "profiles": [
         "data"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "data"
       ],
@@ -785,7 +785,7 @@
       "profiles": [
         "data"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": [
         "data"
       ],
@@ -972,7 +972,7 @@
       "profiles": [
         "edge"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": {
         "app": {},
         "data": {},
@@ -1049,9 +1049,9 @@
     "self-tls": {
       "image": "ghcr.io/bereketabera/wayline/web@sha256:2389044368df01dba95e4599efab8e30bcfab6947919065b8118115146b678ab",
       "profiles": [
-        "app"
+        "edge"
       ],
-      "restart": "no",
+      "restart": "on-failure:5",
       "networks": {
         "app": {
           "ipv4_address": "172.30.76.12",
