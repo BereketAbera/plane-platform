@@ -193,3 +193,5 @@ this idempotent task. Installation checks the exact original source hash and rec
 **What the owner should confirm.** This section had not been confirmed when images were first published: the first push of this directory went ahead on 2026-11-05, and each later push to main that changes it publishes too.
 
 - [ ] This section, all of it: the file replaced, the image flattened, and publishing with no requirement that the repository be private.
+
+The migration repair can also be built with `runtime/Dockerfile.backend-history-fix` over the exact, already flattened `9df47b8a…` production backend. It changes only the history task, its installer/check and this notice; it preserves the existing dependencies, environment and entrypoint. The complete canonical build includes the same repair.

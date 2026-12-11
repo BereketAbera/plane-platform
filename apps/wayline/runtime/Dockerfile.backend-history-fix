@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Bereket Abera
+# SPDX-License-Identifier: AGPL-3.0-only
+# Narrow repair over the exact already-flattened production image. The canonical
+# Dockerfile.backend also installs this fix for subsequent complete builds.
+FROM ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2
+USER 0
+COPY --chmod=0644 install_page_history.py check_page_history.py /opt/wayline/
+COPY --chmod=0644 page_version_task.py /opt/wayline/runtime/page_version_task.py
+COPY --chmod=0644 MODIFICATIONS.md /usr/share/licenses/wayline/MODIFICATIONS.txt
+RUN ["python", "/opt/wayline/install_page_history.py", "--root", "/code", "--manifest", "/opt/wayline/edited-files.txt"]
+RUN ["python", "/opt/wayline/check_image.py", "--build-time"]
+ARG WAYLINE_SOURCE_REF
+LABEL org.opencontainers.image.revision="${WAYLINE_SOURCE_REF}"
+USER 1000
