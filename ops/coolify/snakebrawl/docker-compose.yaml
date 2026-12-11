@@ -1,0 +1,193 @@
+{
+  "name": "snakebrawl-coolify",
+  "services": {
+    "arena": {
+      "image": "sha256:7b2024fd97f9d1dfaef0edf1fe11d19a8b8f780d71bfacf2ff07fd9f01bdf37d",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "snakebrawl-coolify-arena-1",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "4",
+      "mem_limit": "2g",
+      "pids_limit": 512,
+      "environment": {
+        "ANALYTICS_VERIFICATION": "${MIG_ARENA_ANALYTICS_VERIFICATION}",
+        "NEXT_PUBLIC_POSTHOG_HOST": "${MIG_ARENA_NEXT_PUBLIC_POSTHOG_HOST}",
+        "NEXT_PUBLIC_POSTHOG_KEY": "${MIG_ARENA_NEXT_PUBLIC_POSTHOG_KEY}",
+        "POSTHOG_SERVER_ENABLED": "${MIG_ARENA_POSTHOG_SERVER_ENABLED}",
+        "SENTRY_DSN": "${MIG_ARENA_SENTRY_DSN}",
+        "SENTRY_ENABLED": "${MIG_ARENA_SENTRY_ENABLED}",
+        "NODE_OPTIONS": "${MIG_ARENA_NODE_OPTIONS}",
+        "ARENA_ALLOWED_ORIGINS": "${MIG_ARENA_ARENA_ALLOWED_ORIGINS}",
+        "ARENA_PUBLIC_ADDRESS": "${MIG_ARENA_ARENA_PUBLIC_ADDRESS}",
+        "TRUST_PROXY_IP": "${MIG_ARENA_TRUST_PROXY_IP}",
+        "ARENA_INSTANCE": "${MIG_ARENA_ARENA_INSTANCE}",
+        "SENTRY_RELEASE": "${MIG_ARENA_SENTRY_RELEASE}",
+        "NEXT_PUBLIC_GAME_VERSION": "${MIG_ARENA_NEXT_PUBLIC_GAME_VERSION}",
+        "MAX_SNAKES": "${MIG_ARENA_MAX_SNAKES}",
+        "MAX_CONNECTED_GUESTS": "${MIG_ARENA_MAX_CONNECTED_GUESTS}",
+        "MAX_PUBLIC_ROOMS": "${MIG_ARENA_MAX_PUBLIC_ROOMS}",
+        "SNAPSHOT_SPREAD_AFTER": "${MIG_ARENA_SNAPSHOT_SPREAD_AFTER}",
+        "MAX_SPECTATORS": "${MIG_ARENA_MAX_SPECTATORS}",
+        "BOT_TARGET": "${MIG_ARENA_BOT_TARGET}",
+        "MAX_PARTIES": "${MIG_ARENA_MAX_PARTIES}",
+        "PARTY_CAPACITY": "${MIG_ARENA_PARTY_CAPACITY}",
+        "METRICS_ENABLED": "${MIG_ARENA_METRICS_ENABLED}",
+        "METRICS_HOST": "${MIG_ARENA_METRICS_HOST}",
+        "ARENA_RSS_BUDGET_MIB": "${MIG_ARENA_ARENA_RSS_BUDGET_MIB}"
+      },
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=32m,mode=1777"
+      ],
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.72.10"
+        }
+      },
+      "stop_grace_period": "60s",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:2567/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 6,
+        "start_period": "15s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": {
+        "traefik.enable": "false"
+      },
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "entrypoint": [
+        "node",
+        "--v8-pool-size=1",
+        "--single-threaded-gc",
+        "--max-semi-space-size=32",
+        "/arena/build/server/index.mjs"
+      ],
+      "user": "1000:1000",
+      "dns": [
+        "1.1.1.1",
+        "9.9.9.9"
+      ],
+      "dns_opt": [
+        "timeout:2",
+        "attempts:2"
+      ]
+    },
+    "web": {
+      "image": "sha256:30e71fba54f6499b2a5813ddd7ba1a0272fef76af4009ab1cb3e49640f4756ee",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "snakebrawl-coolify-web-1",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1",
+      "mem_limit": "512m",
+      "pids_limit": 512,
+      "environment": {
+        "ANALYTICS_VERIFICATION": "${MIG_WEB_ANALYTICS_VERIFICATION}",
+        "NEXT_PUBLIC_ANALYTICS_ENABLED": "${MIG_WEB_NEXT_PUBLIC_ANALYTICS_ENABLED}",
+        "NEXT_PUBLIC_POSTHOG_HOST": "${MIG_WEB_NEXT_PUBLIC_POSTHOG_HOST}",
+        "NEXT_PUBLIC_POSTHOG_KEY": "${MIG_WEB_NEXT_PUBLIC_POSTHOG_KEY}",
+        "NEXT_PUBLIC_SENTRY_DSN": "${MIG_WEB_NEXT_PUBLIC_SENTRY_DSN}",
+        "NEXT_PUBLIC_SENTRY_ENABLED": "${MIG_WEB_NEXT_PUBLIC_SENTRY_ENABLED}",
+        "SENTRY_RELEASE": "${MIG_WEB_SENTRY_RELEASE}",
+        "NODE_OPTIONS": "${MIG_WEB_NODE_OPTIONS}"
+      },
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=32m,mode=1777",
+        "/arena/apps/web/.next/cache:rw,nosuid,nodev,size=64m,mode=1777"
+      ],
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.72.11"
+        }
+      },
+      "stop_grace_period": "60s",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3100/prelaunch.json').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 6,
+        "start_period": "15s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": {
+        "traefik.enable": "false"
+      },
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/srv/coolify-migrations-20261211/private/snakebrawl-config/prelaunch.html",
+          "target": "/arena/apps/web/public/prelaunch.html",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/srv/coolify-migrations-20261211/private/snakebrawl-config/prelaunch.json",
+          "target": "/arena/apps/web/public/prelaunch.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "user": "1000:1000",
+      "dns": [
+        "1.1.1.1",
+        "9.9.9.9"
+      ],
+      "dns_opt": [
+        "timeout:2",
+        "attempts:2"
+      ]
+    }
+  },
+  "networks": {
+    "app": {
+      "name": "cf-snakebrawl",
+      "external": true
+    }
+  }
+}
