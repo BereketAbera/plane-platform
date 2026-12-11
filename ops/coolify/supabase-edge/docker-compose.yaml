@@ -1,0 +1,72 @@
+{
+  "name": "sb-edge",
+  "networks": {
+    "edge": {
+      "name": "sb-edge",
+      "ipam": {},
+      "external": true
+    }
+  },
+  "services": {
+    "traefik": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": null,
+      "container_name": "sb-edge-traefik",
+      "entrypoint": null,
+      "image": "traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a",
+      "mem_limit": "134217728",
+      "networks": {
+        "edge": {
+          "ipv4_address": "172.17.0.3"
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "${SUPABASE_EDGE_BIND:-127.0.0.1}",
+          "target": 8443,
+          "published": "${SUPABASE_EDGE_PORT:-18445}",
+          "protocol": "tcp"
+        }
+      ],
+      "read_only": true,
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "user": "65532:65532",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/opt/supabase/edge/traefik.yml",
+          "target": "/etc/traefik/traefik.yml",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/edge/dynamic",
+          "target": "/etc/traefik/dynamic",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/opt/supabase/edge/certs",
+          "target": "/certs",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "pull_policy": "never"
+    }
+  }
+}
