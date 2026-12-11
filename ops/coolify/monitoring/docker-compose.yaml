@@ -132,7 +132,17 @@
           "ipv4_address": "172.30.80.11",
           "aliases": [
             "prometheus"
-          ]
+          ],
+          "gw_priority": 100
+        },
+        "snake-metrics": {
+          "ipv4_address": "172.30.72.240"
+        },
+        "frameflow-metrics": {
+          "ipv4_address": "172.30.79.240"
+        },
+        "wayline-data": {
+          "ipv4_address": "172.30.77.242"
         }
       },
       "dns": [
@@ -697,7 +707,7 @@
       "sysctls": {
         "net.ipv6.conf.all.disable_ipv6": "1"
       },
-      "stop_grace_period": "120s",
+      "stop_grace_period": "15s",
       "logging": {
         "driver": "json-file",
         "options": {
@@ -736,6 +746,160 @@
         "timeout": "5s",
         "retries": 16,
         "start_period": "60s"
+      },
+      "init": true
+    },
+    "postgres-exporter": {
+      "image": "quay.io/prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e",
+      "pull_policy": "never",
+      "container_name": "monitoring-coolify-postgres-exporter-1",
+      "restart": "on-failure:5",
+      "user": "65534:65534",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "mem_limit": "64m",
+      "cpus": "0.1",
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.80.18",
+          "aliases": [
+            "postgres-exporter"
+          ]
+        },
+        "wayline-data": {
+          "ipv4_address": "172.30.77.240"
+        }
+      },
+      "dns": [
+        "1.1.1.1",
+        "1.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:2",
+        "attempts:2"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "120s",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "profiles": [
+        "shadow"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=16m,uid=65534,gid=65534,mode=1777"
+      ],
+      "volumes": [
+        "/srv/coolify-migrations-20261211/bin/monitor-health:/usr/local/bin/cf-monitor-health:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/usr/local/bin/cf-monitor-health",
+          "http://127.0.0.1:9187/"
+        ],
+        "interval": "15s",
+        "timeout": "5s",
+        "retries": 16,
+        "start_period": "60s"
+      },
+      "environment": {
+        "POSTGRES_DB": "${MIG_POSTGRES_EXPORTER_POSTGRES_DB}",
+        "DATA_SOURCE_URI": "${MIG_POSTGRES_EXPORTER_DATA_SOURCE_URI}",
+        "DATA_SOURCE_USER": "${MIG_POSTGRES_EXPORTER_DATA_SOURCE_USER}",
+        "DATA_SOURCE_PASS": "${MIG_POSTGRES_EXPORTER_DATA_SOURCE_PASS}"
+      }
+    },
+    "redis-exporter": {
+      "image": "docker.io/oliver006/redis_exporter:v1.96.0@sha256:3d57b9eb142a62ffc600063606a41cd471cd53d81bed10be5b56b3a8918f2c26",
+      "pull_policy": "never",
+      "container_name": "monitoring-coolify-redis-exporter-1",
+      "restart": "on-failure:5",
+      "user": "59000:59000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "mem_limit": "64m",
+      "cpus": "0.1",
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.80.19",
+          "aliases": [
+            "redis-exporter"
+          ]
+        },
+        "wayline-data": {
+          "ipv4_address": "172.30.77.241"
+        }
+      },
+      "dns": [
+        "1.1.1.1",
+        "1.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:2",
+        "attempts:2"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "120s",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "profiles": [
+        "shadow"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=16m,uid=59000,gid=59000,mode=1777"
+      ],
+      "volumes": [
+        "/srv/coolify-migrations-20261211/bin/monitor-health:/usr/local/bin/cf-monitor-health:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/usr/local/bin/cf-monitor-health",
+          "http://127.0.0.1:9121/health"
+        ],
+        "interval": "15s",
+        "timeout": "5s",
+        "retries": 16,
+        "start_period": "60s"
+      },
+      "environment": {
+        "REDIS_ADDR": "${MIG_REDIS_EXPORTER_REDIS_ADDR}"
       }
     }
   },
@@ -762,6 +926,18 @@
   "networks": {
     "app": {
       "name": "cf-monitoring",
+      "external": true
+    },
+    "wayline-data": {
+      "name": "wayline-production-data",
+      "external": true
+    },
+    "snake-metrics": {
+      "name": "cf-snakebrawl",
+      "external": true
+    },
+    "frameflow-metrics": {
+      "name": "cf-frameflow",
       "external": true
     }
   }
