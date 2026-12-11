@@ -1,0 +1,62 @@
+name: edge-coolify
+services:
+  traefik:
+    image: docker.io/traefik@sha256:68ae5fe5b64ca166704b746a9e8afcd385e36b3f569a5691401bf652d57b3748
+    pull_policy: never
+    container_name: edge-coolify-traefik-1
+    command: ["--configFile=/etc/traefik/traefik.yml"]
+    restart: on-failure:5
+    init: true
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1"
+    pids_limit: 128
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,uid=65532,gid=65532,mode=1777
+    ports:
+      - "${EDGE_HTTP_BIND:-127.0.0.1}:${EDGE_HTTP_PORT:-18081}:8000"
+      - "${EDGE_HTTPS_BIND:-127.0.0.1}:${EDGE_HTTPS_PORT:-18444}:8443"
+    volumes:
+      - /srv/coolify-migrations-20261211/private/edge-target/config/traefik.yml:/etc/traefik/traefik.yml:ro
+      - /srv/coolify-migrations-20261211/private/edge-target/dynamic:/etc/traefik/dynamic:ro
+      - /srv/coolify-migrations-20261211/private/edge-target/acme:/acme
+    dns: [1.1.1.1, 1.0.0.1]
+    dns_search: ["."]
+    dns_opt: ["timeout:2", "attempts:2"]
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    networks:
+      edge: {ipv4_address: 172.30.81.10, gw_priority: 100}
+      coolify: {ipv4_address: 172.30.50.250}
+      rillmark: {ipv4_address: 172.30.70.250}
+      cloudgarden: {ipv4_address: 172.30.71.250}
+      snakebrawl: {ipv4_address: 172.30.72.250}
+      wayline: {ipv4_address: 172.30.75.250}
+      infisical: {ipv4_address: 172.30.78.250}
+      frameflow: {ipv4_address: 172.30.79.250}
+      monitoring: {ipv4_address: 172.30.80.250}
+    healthcheck:
+      test: [CMD, traefik, healthcheck, --ping]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    labels:
+      - traefik.enable=false
+networks:
+  edge: {external: true, name: cf-edge}
+  coolify: {external: true, name: coolify}
+  rillmark: {external: true, name: cf-rillmark}
+  cloudgarden: {external: true, name: cf-awushi-cloudgarden}
+  snakebrawl: {external: true, name: cf-snakebrawl}
+  wayline: {external: true, name: wayline-production-ingress}
+  infisical: {external: true, name: cf-infisical}
+  frameflow: {external: true, name: cf-frameflow}
+  monitoring: {external: true, name: cf-monitoring}
