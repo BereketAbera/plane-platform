@@ -56,8 +56,22 @@
         "/tmp:rw,nosuid,nodev,size=64m,uid=472,gid=472,mode=1777"
       ],
       "volumes": [
-        "grafana:/var/lib/grafana",
-        "grafana-search:/var/lib/grafana-search",
+        {
+          "type": "volume",
+          "source": "grafana",
+          "target": "/var/lib/grafana",
+          "volume": {
+            "nocopy": true
+          }
+        },
+        {
+          "type": "volume",
+          "source": "grafana-search",
+          "target": "/var/lib/grafana-search",
+          "volume": {
+            "nocopy": true
+          }
+        },
         "/srv/coolify-migrations-20261211/private/monitoring-target/grafana/grafana.ini:/etc/grafana/grafana.ini:ro",
         "/srv/coolify-migrations-20261211/private/monitoring-target/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro",
         "/srv/coolify-migrations-20261211/private/monitoring-target/grafana/dashboard-provider.yaml:/etc/grafana/provisioning/dashboards/sc-dashboardproviders.yaml:ro",
@@ -90,7 +104,7 @@
         "test": [
           "CMD",
           "/usr/local/bin/cf-monitor-health",
-          "http://127.0.0.1:3000/api/health"
+          "http://172.30.80.10:3000/api/health"
         ],
         "interval": "15s",
         "timeout": "5s",
@@ -153,7 +167,14 @@
         "/tmp:rw,nosuid,nodev,size=64m,uid=1000,gid=2000,mode=1777"
       ],
       "volumes": [
-        "prometheus:/prometheus",
+        {
+          "type": "volume",
+          "source": "prometheus",
+          "target": "/prometheus",
+          "volume": {
+            "nocopy": true
+          }
+        },
         "/srv/coolify-migrations-20261211/private/monitoring-target/prometheus:/etc/monitoring:ro",
         "/srv/coolify-migrations-20261211/private/monitoring-target/prometheus-identity:/var/run/secrets/kubernetes.io/serviceaccount:ro",
         "/srv/coolify-migrations-20261211/bin/monitor-health:/usr/local/bin/cf-monitor-health:ro"
@@ -241,7 +262,14 @@
         "/tmp:rw,nosuid,nodev,size=64m,uid=1000,gid=2000,mode=1777"
       ],
       "volumes": [
-        "alertmanager:/alertmanager",
+        {
+          "type": "volume",
+          "source": "alertmanager",
+          "target": "/alertmanager",
+          "volume": {
+            "nocopy": true
+          }
+        },
         "/srv/coolify-migrations-20261211/private/monitoring-target/alertmanager:/etc/monitoring:ro",
         "/srv/coolify-migrations-20261211/bin/monitor-health:/usr/local/bin/cf-monitor-health:ro"
       ],
@@ -322,7 +350,14 @@
         "/tmp:rw,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=1777"
       ],
       "volumes": [
-        "loki:/var/loki",
+        {
+          "type": "volume",
+          "source": "loki",
+          "target": "/var/loki",
+          "volume": {
+            "nocopy": true
+          }
+        },
         "/srv/coolify-migrations-20261211/private/monitoring-target/loki:/etc/loki/config:ro",
         "/srv/coolify-migrations-20261211/private/monitoring-target/loki:/etc/loki/runtime-config:ro",
         "/srv/coolify-migrations-20261211/bin/monitor-health:/usr/local/bin/cf-monitor-health:ro"
@@ -489,7 +524,14 @@
         "/tmp:rw,nosuid,nodev,size=64m,uid=473,gid=473,mode=1777"
       ],
       "volumes": [
-        "alloy:/var/lib/alloy",
+        {
+          "type": "volume",
+          "source": "alloy",
+          "target": "/var/lib/alloy",
+          "volume": {
+            "nocopy": true
+          }
+        },
         "/srv/coolify-migrations-20261211/private/monitoring-target/alloy:/etc/alloy:ro",
         "/srv/coolify-migrations-20261211/private/monitoring-target/alloy-identity:/var/run/secrets/kubernetes.io/serviceaccount:ro",
         "/var/lib/docker/containers:/var/lib/docker/containers:ro",
