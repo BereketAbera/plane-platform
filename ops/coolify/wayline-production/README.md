@@ -1,6 +1,6 @@
 # Wayline production
 
-Prepared dedicated production stack. Its data volumes are new and never shared with rehearsals, demos or staging. Backend includes the verified page-history fix; other image digests are unchanged. Initial profiles must be data only; enable app/jobs only after the frozen handoff and source-fleet fencing.
+Live since 11 December 2026 at 08:51:59 UTC. Its data volumes are never shared with rehearsals, demos or staging. Backend includes the verified page-history fix; other image digests are unchanged. The live profiles are `data,edge,app,jobs`, and source Kubernetes writers remain fenced. A new empty installation must initially enable only `data,edge`; enable app/jobs after the frozen handoff and source-fleet fencing.
 
 Uses the existing external ingress and private ingress/app/data networks. No public ports or automatic deployment. Runtime credentials and TLS verification material stay on the VPS.
 

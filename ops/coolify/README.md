@@ -13,13 +13,14 @@ Current live resources:
 | BetLens | staging | BetLens staging |
 | Demos | demo | Kerbwise |
 | Wayline | restore-rehearsal | Existing isolated source and target rehearsal stacks |
+| Wayline | production | Dedicated PostgreSQL, objects, queues and application fleet |
+| Snakebrawl | production | Arena and web |
 
-Wayline production still runs on Kubernetes. Its later Coolify production
-environment must retain dedicated PostgreSQL and isolated credentials, queues,
-objects and networks. A project/environment move changes organization; it does
+Wayline production now runs on Coolify with dedicated PostgreSQL and isolated
+credentials, queues, objects and networks. A project/environment move changes organization; it does
 not provide network or database isolation. Review project/environment shared
 variable references before moving an existing resource.
 
-Future Snakebrawl, Frameflow, Infisical and monitoring resources must use their
+Frameflow, Infisical and monitoring resources must use their
 own application project. The obsolete VPS migrations project is now Demos;
 do not reuse it as a default target for new migrations.

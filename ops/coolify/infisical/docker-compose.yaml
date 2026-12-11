@@ -1,0 +1,268 @@
+{
+  "name": "infisical-coolify",
+  "services": {
+    "app": {
+      "image": "docker.io/infisical/infisical:v0.167.6@sha256:ca5cbd14b2f170feaaca3fbe5b001b7594c8b9c0c62a491409910f10b05dbb2c",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "infisical-coolify-app-1",
+      "user": "1001:1001",
+      "read_only": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1.5",
+      "mem_limit": "1g",
+      "environment": {
+        "AUTH_SECRET": "${MIG_APP_AUTH_SECRET}",
+        "DB_CONNECTION_URI": "${MIG_APP_DB_CONNECTION_URI}",
+        "ENCRYPTION_KEY": "${MIG_APP_ENCRYPTION_KEY}",
+        "REDIS_URL": "${MIG_APP_REDIS_URL}",
+        "NODE_OPTIONS": "${MIG_APP_NODE_OPTIONS}",
+        "ALLOW_INTERNAL_IP_CONNECTIONS": "${MIG_APP_ALLOW_INTERNAL_IP_CONNECTIONS}",
+        "SITE_URL": "${MIG_APP_SITE_URL}",
+        "HTTPS_ENABLED": "${MIG_APP_HTTPS_ENABLED}",
+        "TRUSTED_PROXY_CIDRS": "${MIG_APP_TRUSTED_PROXY_CIDRS}",
+        "DISABLE_PUBLIC_SECRET_SHARING": "${MIG_APP_DISABLE_PUBLIC_SECRET_SHARING}",
+        "TELEMETRY_ENABLED": "${MIG_APP_TELEMETRY_ENABLED}",
+        "DISABLE_UPDATE_CHECK": "${MIG_APP_DISABLE_UPDATE_CHECK}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.78.10",
+          "aliases": [
+            "infisical"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "extra_hosts": {
+        "kubernetes.default.svc": "10.96.0.1",
+        "kubernetes.default.svc.cluster.local": "10.96.0.1"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/api/status').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "15s",
+        "timeout": "10s",
+        "retries": 10,
+        "start_period": "180s"
+      },
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "redis": {
+          "condition": "service_healthy"
+        }
+      },
+      "profiles": [
+        "app"
+      ]
+    },
+    "postgres": {
+      "image": "docker.io/library/postgres:16.15-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "infisical-coolify-postgres-1",
+      "user": "70:70",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "256m",
+      "environment": {
+        "POSTGRES_DB": "${MIG_POSTGRES_POSTGRES_DB}",
+        "POSTGRES_PASSWORD": "${MIG_POSTGRES_POSTGRES_PASSWORD}",
+        "POSTGRES_USER": "${MIG_POSTGRES_POSTGRES_USER}",
+        "PGDATA": "${MIG_POSTGRES_PGDATA}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.78.11",
+          "aliases": [
+            "infisical-postgres"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "command": [
+        "-c",
+        "shared_buffers=32MB",
+        "-c",
+        "max_connections=30",
+        "-c",
+        "max_locks_per_transaction=128"
+      ],
+      "volumes": [
+        "postgres:/var/lib/postgresql/data"
+      ],
+      "tmpfs": [
+        "/var/run/postgresql:rw,nosuid,nodev,size=1m,uid=70,gid=70,mode=0750",
+        "/tmp:rw,nosuid,nodev,size=64m,uid=70,gid=70,mode=1777"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "60s"
+      },
+      "profiles": [
+        "data"
+      ]
+    },
+    "redis": {
+      "image": "docker.io/library/redis:7.2.17-alpine@sha256:2c933526722b4126a61d5c170f766dc159adf97682f0b1cbbc27b1666ba96d84",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "infisical-coolify-redis-1",
+      "user": "999:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "0.2",
+      "mem_limit": "96m",
+      "environment": {
+        "REDIS_PASSWORD": "${MIG_REDIS_REDIS_PASSWORD}",
+        "REDISCLI_AUTH": "${MIG_REDIS_REDISCLI_AUTH}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.78.12",
+          "aliases": [
+            "infisical-redis"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "command": [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+        "--requirepass",
+        "${MIG_REDIS_REDIS_PASSWORD}"
+      ],
+      "volumes": [
+        "redis:/data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "redis-cli",
+          "ping"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "30s"
+      },
+      "profiles": [
+        "data"
+      ]
+    }
+  },
+  "volumes": {
+    "postgres": {
+      "name": "infisical-coolify-postgres-data"
+    },
+    "redis": {
+      "name": "infisical-coolify-redis-data"
+    }
+  },
+  "networks": {
+    "app": {
+      "name": "cf-infisical",
+      "external": true
+    }
+  }
+}
