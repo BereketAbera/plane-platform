@@ -4,9 +4,10 @@
 # Dockerfile.backend also installs this fix for subsequent complete builds.
 FROM ghcr.io/bereketabera/wayline/backend@sha256:9df47b8afbd642288902044d0ec434e6c219a5f210be1b0cc9598f3d365fe8e2
 USER 0
-COPY --chmod=0644 install_page_history.py check_page_history.py /opt/wayline/
-COPY --chmod=0644 page_version_task.py /opt/wayline/runtime/page_version_task.py
-COPY --chmod=0644 MODIFICATIONS.md /usr/share/licenses/wayline/MODIFICATIONS.txt
+COPY install_page_history.py check_page_history.py /opt/wayline/
+COPY page_version_task.py /opt/wayline/runtime/page_version_task.py
+COPY MODIFICATIONS.md /usr/share/licenses/wayline/MODIFICATIONS.txt
+RUN chmod 0644 /opt/wayline/install_page_history.py /opt/wayline/check_page_history.py /opt/wayline/runtime/page_version_task.py /usr/share/licenses/wayline/MODIFICATIONS.txt
 RUN ["python", "/opt/wayline/install_page_history.py", "--root", "/code", "--manifest", "/opt/wayline/edited-files.txt"]
 RUN ["python", "/opt/wayline/check_image.py", "--build-time"]
 ARG WAYLINE_SOURCE_REF
