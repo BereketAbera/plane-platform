@@ -1,0 +1,847 @@
+{
+  "name": "frameflow-coolify",
+  "services": {
+    "api": {
+      "image": "ghcr.io/bereketabera/frameflow/backend:5af049b83df6@sha256:cd7a8fb6d5eb3f28d83a267ae0b2b9a3c02086082f3deae356fe98f37c715b53",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-api-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1",
+      "mem_limit": "512m",
+      "environment": {
+        "CLEANUP_STALE_HOURS": "${MIG_API_CLEANUP_STALE_HOURS}",
+        "DATABASE_PATH": "${MIG_API_DATABASE_PATH}",
+        "FFMPEG_LOG_LEVEL": "${MIG_API_FFMPEG_LOG_LEVEL}",
+        "FFMPEG_THREADS": "${MIG_API_FFMPEG_THREADS}",
+        "FRAMEFLOW_MAX_CONCURRENT_VIDEOS": "${MIG_API_FRAMEFLOW_MAX_CONCURRENT_VIDEOS}",
+        "FRAMEFLOW_REGISTER_LEGACY_WORKFLOW": "${MIG_API_FRAMEFLOW_REGISTER_LEGACY_WORKFLOW}",
+        "FRAMEFLOW_SCHEDULE_TIMEOUT": "${MIG_API_FRAMEFLOW_SCHEDULE_TIMEOUT}",
+        "FRAMEFLOW_WORKER_SLOTS": "${MIG_API_FRAMEFLOW_WORKER_SLOTS}",
+        "HATCHET_CLIENT_API_URL": "${MIG_API_HATCHET_CLIENT_API_URL}",
+        "HATCHET_CLIENT_HOST_PORT": "${MIG_API_HATCHET_CLIENT_HOST_PORT}",
+        "HATCHET_CLIENT_TLS_STRATEGY": "${MIG_API_HATCHET_CLIENT_TLS_STRATEGY}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED": "${MIG_API_HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT": "${MIG_API_HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT}",
+        "HOST": "${MIG_API_HOST}",
+        "MAX_CONCURRENT_ENCODES": "${MIG_API_MAX_CONCURRENT_ENCODES}",
+        "MAX_UPLOAD_BYTES": "${MIG_API_MAX_UPLOAD_BYTES}",
+        "NODE_ENV": "${MIG_API_NODE_ENV}",
+        "PORT": "${MIG_API_PORT}",
+        "RECONCILIATION_STALE_MINUTES": "${MIG_API_RECONCILIATION_STALE_MINUTES}",
+        "S3_BUCKET": "${MIG_API_S3_BUCKET}",
+        "S3_ENDPOINT": "${MIG_API_S3_ENDPOINT}",
+        "S3_FORCE_PATH_STYLE": "${MIG_API_S3_FORCE_PATH_STYLE}",
+        "S3_PRESIGNED_UPLOAD_TTL_SECONDS": "${MIG_API_S3_PRESIGNED_UPLOAD_TTL_SECONDS}",
+        "S3_PUBLIC_ENDPOINT": "${MIG_API_S3_PUBLIC_ENDPOINT}",
+        "S3_REGION": "${MIG_API_S3_REGION}",
+        "STATUS_CALLBACK_BASE_URL": "${MIG_API_STATUS_CALLBACK_BASE_URL}",
+        "WORKER_TEMP_DIR": "${MIG_API_WORKER_TEMP_DIR}",
+        "OWNER_SESSION_SECRET": "${MIG_API_OWNER_SESSION_SECRET}",
+        "OWNER_TOKEN_SHA256": "${MIG_API_OWNER_TOKEN_SHA256}",
+        "S3_ACCESS_KEY_ID": "${MIG_API_S3_ACCESS_KEY_ID}",
+        "S3_SECRET_ACCESS_KEY": "${MIG_API_S3_SECRET_ACCESS_KEY}",
+        "WORKER_CALLBACK_SECRET": "${MIG_API_WORKER_CALLBACK_SECRET}",
+        "HATCHET_CLIENT_TOKEN": "${MIG_API_HATCHET_CLIENT_TOKEN}",
+        "AUTH_MODE": "${MIG_API_AUTH_MODE}",
+        "OWNER_USER_ID": "${MIG_API_OWNER_USER_ID}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.10",
+          "aliases": [
+            "frameflow-api"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "app"
+      ],
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "src/api/server.ts"
+      ],
+      "volumes": [
+        "sqlite:/data"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "180s"
+      },
+      "depends_on": {
+        "hatchet": {
+          "condition": "service_healthy"
+        },
+        "silo": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "web": {
+      "image": "ghcr.io/bereketabera/frameflow/web:5af049b83df6@sha256:e3e6910ce4fb25c082426bf93ff3a4c185570d34dd6bb797e0042661ef3a5e8e",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-web-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1",
+      "mem_limit": "512m",
+      "environment": {
+        "HOSTNAME": "${MIG_WEB_HOSTNAME}",
+        "PORT": "${MIG_WEB_PORT}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.11",
+          "aliases": [
+            "frameflow-web"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "app"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1777",
+        "/app/.next/cache:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=0750"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "180s"
+      },
+      "depends_on": {
+        "api": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "worker": {
+      "image": "ghcr.io/bereketabera/frameflow/backend:5af049b83df6@sha256:cd7a8fb6d5eb3f28d83a267ae0b2b9a3c02086082f3deae356fe98f37c715b53",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-worker-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "3",
+      "mem_limit": "6g",
+      "environment": {
+        "CLEANUP_STALE_HOURS": "${MIG_WORKER_CLEANUP_STALE_HOURS}",
+        "DATABASE_PATH": "${MIG_WORKER_DATABASE_PATH}",
+        "FFMPEG_LOG_LEVEL": "${MIG_WORKER_FFMPEG_LOG_LEVEL}",
+        "FFMPEG_THREADS": "${MIG_WORKER_FFMPEG_THREADS}",
+        "FRAMEFLOW_MAX_CONCURRENT_VIDEOS": "${MIG_WORKER_FRAMEFLOW_MAX_CONCURRENT_VIDEOS}",
+        "FRAMEFLOW_REGISTER_LEGACY_WORKFLOW": "${MIG_WORKER_FRAMEFLOW_REGISTER_LEGACY_WORKFLOW}",
+        "FRAMEFLOW_SCHEDULE_TIMEOUT": "${MIG_WORKER_FRAMEFLOW_SCHEDULE_TIMEOUT}",
+        "FRAMEFLOW_WORKER_SLOTS": "${MIG_WORKER_FRAMEFLOW_WORKER_SLOTS}",
+        "HATCHET_CLIENT_API_URL": "${MIG_WORKER_HATCHET_CLIENT_API_URL}",
+        "HATCHET_CLIENT_HOST_PORT": "${MIG_WORKER_HATCHET_CLIENT_HOST_PORT}",
+        "HATCHET_CLIENT_TLS_STRATEGY": "${MIG_WORKER_HATCHET_CLIENT_TLS_STRATEGY}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED": "${MIG_WORKER_HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT": "${MIG_WORKER_HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT}",
+        "HOST": "${MIG_WORKER_HOST}",
+        "MAX_CONCURRENT_ENCODES": "${MIG_WORKER_MAX_CONCURRENT_ENCODES}",
+        "MAX_UPLOAD_BYTES": "${MIG_WORKER_MAX_UPLOAD_BYTES}",
+        "NODE_ENV": "${MIG_WORKER_NODE_ENV}",
+        "PORT": "${MIG_WORKER_PORT}",
+        "RECONCILIATION_STALE_MINUTES": "${MIG_WORKER_RECONCILIATION_STALE_MINUTES}",
+        "S3_BUCKET": "${MIG_WORKER_S3_BUCKET}",
+        "S3_ENDPOINT": "${MIG_WORKER_S3_ENDPOINT}",
+        "S3_FORCE_PATH_STYLE": "${MIG_WORKER_S3_FORCE_PATH_STYLE}",
+        "S3_PRESIGNED_UPLOAD_TTL_SECONDS": "${MIG_WORKER_S3_PRESIGNED_UPLOAD_TTL_SECONDS}",
+        "S3_PUBLIC_ENDPOINT": "${MIG_WORKER_S3_PUBLIC_ENDPOINT}",
+        "S3_REGION": "${MIG_WORKER_S3_REGION}",
+        "STATUS_CALLBACK_BASE_URL": "${MIG_WORKER_STATUS_CALLBACK_BASE_URL}",
+        "WORKER_TEMP_DIR": "${MIG_WORKER_WORKER_TEMP_DIR}",
+        "S3_ACCESS_KEY_ID": "${MIG_WORKER_S3_ACCESS_KEY_ID}",
+        "S3_SECRET_ACCESS_KEY": "${MIG_WORKER_S3_SECRET_ACCESS_KEY}",
+        "WORKER_CALLBACK_SECRET": "${MIG_WORKER_WORKER_CALLBACK_SECRET}",
+        "HATCHET_CLIENT_TOKEN": "${MIG_WORKER_HATCHET_CLIENT_TOKEN}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.12",
+          "aliases": [
+            "frameflow-worker"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "600s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "jobs"
+      ],
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "src/worker.ts"
+      ],
+      "volumes": [
+        "scratch:/scratch"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8001/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "180s"
+      },
+      "depends_on": {
+        "api": {
+          "condition": "service_healthy"
+        },
+        "hatchet": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "hatchet": {
+      "image": "ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.114.2@sha256:a205018e4ec2c35af4df9c86cf1e36d4b74b36ebbc849c3b33ca18815cf22d6b",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-hatchet-1",
+      "user": "65532:65532",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1",
+      "mem_limit": "1536m",
+      "environment": {
+        "ADMIN_PASSWORD": "${MIG_HATCHET_ADMIN_PASSWORD}",
+        "DATABASE_URL": "${MIG_HATCHET_DATABASE_URL}",
+        "SERVER_AUTH_COOKIE_SECRETS": "${MIG_HATCHET_SERVER_AUTH_COOKIE_SECRETS}",
+        "SERVER_ENCRYPTION_JWT_PRIVATE_KEYSET": "${MIG_HATCHET_SERVER_ENCRYPTION_JWT_PRIVATE_KEYSET}",
+        "SERVER_ENCRYPTION_JWT_PUBLIC_KEYSET": "${MIG_HATCHET_SERVER_ENCRYPTION_JWT_PUBLIC_KEYSET}",
+        "SERVER_ENCRYPTION_MASTER_KEYSET": "${MIG_HATCHET_SERVER_ENCRYPTION_MASTER_KEYSET}",
+        "DATABASE_MAX_CONNS": "${MIG_HATCHET_DATABASE_MAX_CONNS}",
+        "SERVER_MSGQUEUE_KIND": "${MIG_HATCHET_SERVER_MSGQUEUE_KIND}",
+        "SERVER_URL": "${MIG_HATCHET_SERVER_URL}",
+        "SERVER_AUTH_COOKIE_DOMAIN": "${MIG_HATCHET_SERVER_AUTH_COOKIE_DOMAIN}",
+        "SERVER_AUTH_COOKIE_INSECURE": "${MIG_HATCHET_SERVER_AUTH_COOKIE_INSECURE}",
+        "SERVER_GRPC_BIND_ADDRESS": "${MIG_HATCHET_SERVER_GRPC_BIND_ADDRESS}",
+        "SERVER_GRPC_PORT": "${MIG_HATCHET_SERVER_GRPC_PORT}",
+        "SERVER_GRPC_BROADCAST_ADDRESS": "${MIG_HATCHET_SERVER_GRPC_BROADCAST_ADDRESS}",
+        "SERVER_GRPC_INSECURE": "${MIG_HATCHET_SERVER_GRPC_INSECURE}",
+        "SERVER_INTERNAL_CLIENT_INTERNAL_GRPC_BROADCAST_ADDRESS": "${MIG_HATCHET_SERVER_INTERNAL_CLIENT_INTERNAL_GRPC_BROADCAST_ADDRESS}",
+        "SERVER_SECURITY_CHECK_ENABLED": "${MIG_HATCHET_SERVER_SECURITY_CHECK_ENABLED}",
+        "SERVER_ALLOW_SIGNUP": "${MIG_HATCHET_SERVER_ALLOW_SIGNUP}",
+        "SERVER_ALLOW_CREATE_TENANT": "${MIG_HATCHET_SERVER_ALLOW_CREATE_TENANT}",
+        "ADMIN_EMAIL": "${MIG_HATCHET_ADMIN_EMAIL}",
+        "SERVER_LIMITS_DEFAULT_TENANT_RETENTION_PERIOD": "${MIG_HATCHET_SERVER_LIMITS_DEFAULT_TENANT_RETENTION_PERIOD}",
+        "SERVER_LOGGER_LEVEL": "${MIG_HATCHET_SERVER_LOGGER_LEVEL}",
+        "DATABASE_LOGGER_LEVEL": "${MIG_HATCHET_DATABASE_LOGGER_LEVEL}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.13",
+          "aliases": [
+            "hatchet"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "app"
+      ],
+      "tmpfs": [
+        "/config:rw,nosuid,nodev,size=16m,uid=65532,gid=65532,mode=0750"
+      ],
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "--max-time",
+          "4",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:8733/ready"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "300s"
+      }
+    },
+    "silo": {
+      "image": "docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z-distroless@sha256:e6544a902f426f2b4e775b89f3c1cd78310dbffc262d1ed82e9800c1cb1b5885",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-silo-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1",
+      "mem_limit": "1g",
+      "environment": {
+        "MINIO_ROOT_PASSWORD": "${MIG_SILO_MINIO_ROOT_PASSWORD}",
+        "MINIO_ROOT_USER": "${MIG_SILO_MINIO_ROOT_USER}",
+        "MINIO_PROMETHEUS_AUTH_TYPE": "${MIG_SILO_MINIO_PROMETHEUS_AUTH_TYPE}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.14",
+          "aliases": [
+            "frameflow-silo"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "data"
+      ],
+      "command": [
+        "server",
+        "/data",
+        "--console-address",
+        ":9090"
+      ],
+      "volumes": [
+        "silo:/data"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1777"
+      ]
+    },
+    "postgres": {
+      "image": "docker.io/library/postgres:16.15-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-postgres-1",
+      "user": "70:70",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "1",
+      "mem_limit": "1536m",
+      "environment": {
+        "POSTGRES_DB": "${MIG_POSTGRES_POSTGRES_DB}",
+        "POSTGRES_PASSWORD": "${MIG_POSTGRES_POSTGRES_PASSWORD}",
+        "POSTGRES_USER": "${MIG_POSTGRES_POSTGRES_USER}",
+        "PGDATA": "${MIG_POSTGRES_PGDATA}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.15",
+          "aliases": [
+            "hatchet-postgres"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "data"
+      ],
+      "command": [
+        "-c",
+        "timezone=UTC",
+        "-c",
+        "max_connections=100",
+        "-c",
+        "shared_buffers=128MB",
+        "-c",
+        "max_locks_per_transaction=128"
+      ],
+      "shm_size": "256m",
+      "volumes": [
+        "postgres:/var/lib/postgresql/data"
+      ],
+      "tmpfs": [
+        "/var/run/postgresql:rw,nosuid,nodev,size=1m,uid=70,gid=70,mode=0750",
+        "/tmp:rw,nosuid,nodev,size=64m,uid=70,gid=70,mode=1777"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 12,
+        "start_period": "60s"
+      }
+    },
+    "cleanup": {
+      "image": "ghcr.io/bereketabera/frameflow/backend:5af049b83df6@sha256:cd7a8fb6d5eb3f28d83a267ae0b2b9a3c02086082f3deae356fe98f37c715b53",
+      "pull_policy": "never",
+      "restart": "no",
+      "container_name": "frameflow-coolify-cleanup-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "384m",
+      "environment": {
+        "CLEANUP_STALE_HOURS": "${MIG_CLEANUP_CLEANUP_STALE_HOURS}",
+        "DATABASE_PATH": "${MIG_CLEANUP_DATABASE_PATH}",
+        "FFMPEG_LOG_LEVEL": "${MIG_CLEANUP_FFMPEG_LOG_LEVEL}",
+        "FFMPEG_THREADS": "${MIG_CLEANUP_FFMPEG_THREADS}",
+        "FRAMEFLOW_MAX_CONCURRENT_VIDEOS": "${MIG_CLEANUP_FRAMEFLOW_MAX_CONCURRENT_VIDEOS}",
+        "FRAMEFLOW_REGISTER_LEGACY_WORKFLOW": "${MIG_CLEANUP_FRAMEFLOW_REGISTER_LEGACY_WORKFLOW}",
+        "FRAMEFLOW_SCHEDULE_TIMEOUT": "${MIG_CLEANUP_FRAMEFLOW_SCHEDULE_TIMEOUT}",
+        "FRAMEFLOW_WORKER_SLOTS": "${MIG_CLEANUP_FRAMEFLOW_WORKER_SLOTS}",
+        "HATCHET_CLIENT_API_URL": "${MIG_CLEANUP_HATCHET_CLIENT_API_URL}",
+        "HATCHET_CLIENT_HOST_PORT": "${MIG_CLEANUP_HATCHET_CLIENT_HOST_PORT}",
+        "HATCHET_CLIENT_TLS_STRATEGY": "${MIG_CLEANUP_HATCHET_CLIENT_TLS_STRATEGY}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED": "${MIG_CLEANUP_HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT": "${MIG_CLEANUP_HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT}",
+        "HOST": "${MIG_CLEANUP_HOST}",
+        "MAX_CONCURRENT_ENCODES": "${MIG_CLEANUP_MAX_CONCURRENT_ENCODES}",
+        "MAX_UPLOAD_BYTES": "${MIG_CLEANUP_MAX_UPLOAD_BYTES}",
+        "NODE_ENV": "${MIG_CLEANUP_NODE_ENV}",
+        "PORT": "${MIG_CLEANUP_PORT}",
+        "RECONCILIATION_STALE_MINUTES": "${MIG_CLEANUP_RECONCILIATION_STALE_MINUTES}",
+        "S3_BUCKET": "${MIG_CLEANUP_S3_BUCKET}",
+        "S3_ENDPOINT": "${MIG_CLEANUP_S3_ENDPOINT}",
+        "S3_FORCE_PATH_STYLE": "${MIG_CLEANUP_S3_FORCE_PATH_STYLE}",
+        "S3_PRESIGNED_UPLOAD_TTL_SECONDS": "${MIG_CLEANUP_S3_PRESIGNED_UPLOAD_TTL_SECONDS}",
+        "S3_PUBLIC_ENDPOINT": "${MIG_CLEANUP_S3_PUBLIC_ENDPOINT}",
+        "S3_REGION": "${MIG_CLEANUP_S3_REGION}",
+        "STATUS_CALLBACK_BASE_URL": "${MIG_CLEANUP_STATUS_CALLBACK_BASE_URL}",
+        "WORKER_TEMP_DIR": "${MIG_CLEANUP_WORKER_TEMP_DIR}",
+        "S3_ACCESS_KEY_ID": "${MIG_CLEANUP_S3_ACCESS_KEY_ID}",
+        "S3_SECRET_ACCESS_KEY": "${MIG_CLEANUP_S3_SECRET_ACCESS_KEY}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.16",
+          "aliases": [
+            "frameflow-cleanup"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "maintenance"
+      ],
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "src/cleanup.ts",
+        "--apply"
+      ],
+      "volumes": [
+        "sqlite:/data"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777"
+      ]
+    },
+    "reconcile": {
+      "image": "ghcr.io/bereketabera/frameflow/backend:5af049b83df6@sha256:cd7a8fb6d5eb3f28d83a267ae0b2b9a3c02086082f3deae356fe98f37c715b53",
+      "pull_policy": "never",
+      "restart": "no",
+      "container_name": "frameflow-coolify-reconcile-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "0.5",
+      "mem_limit": "384m",
+      "environment": {
+        "CLEANUP_STALE_HOURS": "${MIG_RECONCILE_CLEANUP_STALE_HOURS}",
+        "DATABASE_PATH": "${MIG_RECONCILE_DATABASE_PATH}",
+        "FFMPEG_LOG_LEVEL": "${MIG_RECONCILE_FFMPEG_LOG_LEVEL}",
+        "FFMPEG_THREADS": "${MIG_RECONCILE_FFMPEG_THREADS}",
+        "FRAMEFLOW_MAX_CONCURRENT_VIDEOS": "${MIG_RECONCILE_FRAMEFLOW_MAX_CONCURRENT_VIDEOS}",
+        "FRAMEFLOW_REGISTER_LEGACY_WORKFLOW": "${MIG_RECONCILE_FRAMEFLOW_REGISTER_LEGACY_WORKFLOW}",
+        "FRAMEFLOW_SCHEDULE_TIMEOUT": "${MIG_RECONCILE_FRAMEFLOW_SCHEDULE_TIMEOUT}",
+        "FRAMEFLOW_WORKER_SLOTS": "${MIG_RECONCILE_FRAMEFLOW_WORKER_SLOTS}",
+        "HATCHET_CLIENT_API_URL": "${MIG_RECONCILE_HATCHET_CLIENT_API_URL}",
+        "HATCHET_CLIENT_HOST_PORT": "${MIG_RECONCILE_HATCHET_CLIENT_HOST_PORT}",
+        "HATCHET_CLIENT_TLS_STRATEGY": "${MIG_RECONCILE_HATCHET_CLIENT_TLS_STRATEGY}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED": "${MIG_RECONCILE_HATCHET_CLIENT_WORKER_HEALTHCHECK_ENABLED}",
+        "HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT": "${MIG_RECONCILE_HATCHET_CLIENT_WORKER_HEALTHCHECK_PORT}",
+        "HOST": "${MIG_RECONCILE_HOST}",
+        "MAX_CONCURRENT_ENCODES": "${MIG_RECONCILE_MAX_CONCURRENT_ENCODES}",
+        "MAX_UPLOAD_BYTES": "${MIG_RECONCILE_MAX_UPLOAD_BYTES}",
+        "NODE_ENV": "${MIG_RECONCILE_NODE_ENV}",
+        "PORT": "${MIG_RECONCILE_PORT}",
+        "RECONCILIATION_STALE_MINUTES": "${MIG_RECONCILE_RECONCILIATION_STALE_MINUTES}",
+        "S3_BUCKET": "${MIG_RECONCILE_S3_BUCKET}",
+        "S3_ENDPOINT": "${MIG_RECONCILE_S3_ENDPOINT}",
+        "S3_FORCE_PATH_STYLE": "${MIG_RECONCILE_S3_FORCE_PATH_STYLE}",
+        "S3_PRESIGNED_UPLOAD_TTL_SECONDS": "${MIG_RECONCILE_S3_PRESIGNED_UPLOAD_TTL_SECONDS}",
+        "S3_PUBLIC_ENDPOINT": "${MIG_RECONCILE_S3_PUBLIC_ENDPOINT}",
+        "S3_REGION": "${MIG_RECONCILE_S3_REGION}",
+        "STATUS_CALLBACK_BASE_URL": "${MIG_RECONCILE_STATUS_CALLBACK_BASE_URL}",
+        "WORKER_TEMP_DIR": "${MIG_RECONCILE_WORKER_TEMP_DIR}",
+        "S3_ACCESS_KEY_ID": "${MIG_RECONCILE_S3_ACCESS_KEY_ID}",
+        "S3_SECRET_ACCESS_KEY": "${MIG_RECONCILE_S3_SECRET_ACCESS_KEY}",
+        "HATCHET_CLIENT_TOKEN": "${MIG_RECONCILE_HATCHET_CLIENT_TOKEN}"
+      },
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.17",
+          "aliases": [
+            "frameflow-reconcile"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "90s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "maintenance"
+      ],
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "src/reconcile.ts"
+      ],
+      "volumes": [
+        "sqlite:/data"
+      ],
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000,mode=1777"
+      ]
+    },
+    "maintenance-gateway": {
+      "image": "ghcr.io/bereketabera/frameflow/backend:5af049b83df6@sha256:cd7a8fb6d5eb3f28d83a267ae0b2b9a3c02086082f3deae356fe98f37c715b53",
+      "pull_policy": "never",
+      "restart": "on-failure:5",
+      "container_name": "frameflow-coolify-maintenance-gateway-1",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cpus": "0.1",
+      "mem_limit": "64m",
+      "networks": {
+        "app": {
+          "ipv4_address": "172.30.79.18",
+          "aliases": [
+            "maintenance-gateway"
+          ]
+        }
+      },
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_search": [
+        "."
+      ],
+      "dns_opt": [
+        "timeout:1",
+        "attempts:1"
+      ],
+      "sysctls": {
+        "net.ipv6.conf.all.disable_ipv6": "1"
+      },
+      "stop_grace_period": "30s",
+      "labels": [
+        "traefik.enable=false"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "profiles": [
+        "edge"
+      ],
+      "command": [
+        "node",
+        "-e",
+        "require('http').createServer((q,r)=>{r.writeHead(503,{'Retry-After':'300'});r.end('Frameflow maintenance\\n')}).listen(8081,'0.0.0.0')"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8081/').then(r=>process.exit(r.status===503?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 6
+      }
+    }
+  },
+  "volumes": {
+    "sqlite": {
+      "name": "frameflow-coolify-sqlite-data"
+    },
+    "postgres": {
+      "name": "frameflow-coolify-postgres-data"
+    },
+    "silo": {
+      "name": "frameflow-coolify-silo-data"
+    },
+    "scratch": {
+      "name": "frameflow-coolify-scratch-data"
+    }
+  },
+  "networks": {
+    "app": {
+      "name": "cf-frameflow",
+      "external": true
+    }
+  }
+}
